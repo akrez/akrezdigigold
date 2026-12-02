@@ -2,8 +2,6 @@
 
 return [
 
-    'shell_secret' => env('SHELL_SECRET'),
-
     /*
     |--------------------------------------------------------------------------
     | Application Name
