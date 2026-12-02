@@ -14,8 +14,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $source
  * @property string $scrap_key
  * @property string $category
- * @property Carbon|null $started_at
- * @property Carbon|null $completed_at
+ * @property int|null $total_pages
+ * @property Carbon|null $products_saved_at
+ * @property Carbon|null $variants_saved_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Collection|Page[] $pages
@@ -30,13 +31,15 @@ class Scrap extends Model
         'source',
         'scrap_key',
         'category',
-        'started_at',
-        'completed_at',
+        'total_pages',
+        'products_saved_at',
+        'variants_saved_at',
     ];
 
     protected $casts = [
-        'started_at' => 'datetime',
-        'completed_at' => 'datetime',
+        'total_pages' => 'int',
+        'products_saved_at' => 'datetime',
+        'variants_saved_at' => 'datetime',
     ];
 
     public function pages(): HasMany

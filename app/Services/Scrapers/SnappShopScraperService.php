@@ -19,7 +19,80 @@ class SnappShopScraperService extends AbstractScraperService
         return SourceEnum::SNAPSHOP;
     }
 
-    protected function callPage(string $category, array $pages): array
+    public function scrapeTotalPages(Scrap $scrap): void
+    {
+        try {
+            if ($scrap->total_pages) {
+                return;
+            }
+
+            $totalPages = $this->scrapePageBatch($scrap, [1]);
+            if ($totalPages !== null) {
+                $this->markTotalPages($scrap, $totalPages);
+            }
+        } catch (\Exception $e) {
+            $this->logError($e);
+        }
+    }
+
+    public function scrapePagesAndSaveProducts(Scrap $scrap): void
+    {
+        if (
+            ! $scrap->total_pages ||
+            $scrap->products_saved_at
+        ) {
+            return;
+        }
+
+        try {
+            $pageNumbers = range(1, $scrap->total_pages);
+            $savedPageNumbers = Page::query()->where('scrap_id', $scrap->id)->pluck('number')->all();
+            $missingPageNumbers = array_values(array_diff($pageNumbers, $savedPageNumbers));
+
+            if ($missingPageNumbers) {
+                foreach (array_chunk($missingPageNumbers, 10) as $pageNumbersBatch) {
+                    $this->scrapePageBatch($scrap, $pageNumbersBatch);
+                }
+            }
+
+            $savedPageNumbers = Page::query()->where('scrap_id', $scrap->id)->pluck('number')->all();
+            if (! array_diff($pageNumbers, $savedPageNumbers)) {
+                $this->markProductsSaved($scrap);
+            }
+        } catch (\Exception $e) {
+            $this->logError($e);
+        }
+    }
+
+    protected function scrapePageBatch(Scrap $scrap, array $pageNumbers): ?int
+    {
+        try {
+            $totalPages = 0;
+            $responses = $this->fetchPages($scrap->category, $pageNumbers);
+            foreach ($responses as $pageNumber => $response) {
+                if ($response instanceof ConnectionException) {
+                    $this->logError($response);
+                } elseif ($response->successful()) {
+                    $totalPages = intval($totalPages ?: $this->getTotalPages($response));
+                    $page = $this->updateOrCreatePage($scrap->id, $pageNumber);
+                    if ($page) {
+                        $this->completePage(
+                            $page,
+                            $this->saveProductsFromResponse($scrap, $page, $response)
+                        );
+                    }
+                }
+            }
+
+            return $totalPages;
+        } catch (\Exception $e) {
+            $this->logError($e);
+
+            return null;
+        }
+    }
+
+    protected function fetchPages(string $category, array $pages): array
     {
         return Http::pool(fn ($pool) => collect($pages)->map(
             fn ($page) => $pool->as($page)
@@ -36,69 +109,12 @@ class SnappShopScraperService extends AbstractScraperService
         )->toArray());
     }
 
-    public function createPages(Scrap $scrap): void
+    protected function getTotalPages(mixed $response): int
     {
-        if ($scrap->started_at) {
-            return;
-        }
-
-        $totalPages = $this->processPages($scrap, [1]);
-        if (! $totalPages) {
-            return;
-        }
-
-        for ($pageNumber = 1; $pageNumber <= $totalPages; $pageNumber++) {
-            $this->updateOrCreatePage($scrap->id, $pageNumber);
-        }
-        $this->startScrap($scrap);
+        return intval($response->json('data.structure.2.pagination.total_pages'));
     }
 
-    protected function processPages(Scrap $scrap, array $pageNumbers)
-    {
-        $totalPages = 0;
-        try {
-            $responses = $this->callPage($scrap->category, $pageNumbers);
-            foreach ($responses as $pageNumber => $response) {
-                if ($response instanceof ConnectionException) {
-                    $this->logError($response);
-                } elseif ($response->successful()) {
-                    $totalPages = intval($totalPages ?: $response->json('data.structure.2.pagination.total_pages'));
-                    $page = $this->updateOrCreatePage($scrap->id, $pageNumber);
-                    if ($page) {
-                        $this->completePage(
-                            $page,
-                            $this->createProductByResponse($scrap, $page, $response)
-                        );
-                    }
-                }
-            }
-        } catch (\Exception $e) {
-            $this->logError($e);
-        }
-
-        return $totalPages;
-    }
-
-    public function createProducts(Scrap $scrap): void
-    {
-        try {
-            $allPages = Page::pending($scrap->id)
-                ->get()
-                ->pluck(null, 'number');
-
-            if ($allPages->isEmpty()) {
-                return;
-            }
-
-            foreach (array_chunk($allPages->pluck('number')->toArray(), 10) as $pageNumbers) {
-                $this->processPages($scrap, $pageNumbers);
-            }
-        } catch (\Exception $e) {
-            $this->logError($e);
-        }
-    }
-
-    protected function createProductByResponse(Scrap $scrap, Page $page, mixed $response): int
+    protected function saveProductsFromResponse(Scrap $scrap, Page $page, mixed $response): int
     {
         try {
             if ($response instanceof ConnectionException) {
@@ -109,7 +125,8 @@ class SnappShopScraperService extends AbstractScraperService
             if (! $response->successful()) {
                 return $response->status();
             }
-            $items = (array) $response->json('data.structure.2.items', []);
+
+            $items = $this->parseProductsFromResponse($response);
             $saved = false;
             foreach ($items as $item) {
                 $productId = str_replace('snp-', '', basename($item['href'] ?? ''));
@@ -133,20 +150,33 @@ class SnappShopScraperService extends AbstractScraperService
         return static::ERROR_CATCH;
     }
 
-    public function createVariants(Scrap $scrap): void
+    protected function parseProductsFromResponse(mixed $response): array
     {
+        return (array) $response->json('data.structure.2.items', []);
+    }
+
+    public function scrapeProductsAndSaveVariants(Scrap $scrap): void
+    {
+        if (
+            ! $scrap->total_pages ||
+            ! $scrap->products_saved_at ||
+            $scrap->variants_saved_at
+        ) {
+            return;
+        }
+
         Product::pending($scrap->id)
             ->chunkById(60, function ($products) use ($scrap) {
                 try {
                     $products = $products->keyBy('external_id');
                     $externalIds = $products->map(fn ($p) => $p->external_id)->toArray();
-                    $responses = $this->callProduct($externalIds);
+                    $responses = $this->fetchProducts($externalIds);
                     foreach ($responses as $productId => $response) {
                         $product = $products[$productId] ?? null;
                         if ($product) {
                             $this->completeProduct(
                                 $product,
-                                $this->createVariantByResponse($scrap->id, $product, $response)
+                                $this->saveVariantsFromResponse($scrap->id, $product, $response)
                             );
                         }
                     }
@@ -154,9 +184,16 @@ class SnappShopScraperService extends AbstractScraperService
                     $this->logError($e);
                 }
             });
+
+        if (
+            Product::notPending($scrap->id)->count() > 0 &&
+            Product::pending($scrap->id)->count() === 0
+        ) {
+            $this->markVariantsSaved($scrap);
+        }
     }
 
-    protected function callProduct(array $productIds): array
+    protected function fetchProducts(array $productIds): array
     {
         return Http::pool(fn ($pool) => collect($productIds)->map(
             fn ($productId) => $pool->as($productId)
@@ -169,7 +206,7 @@ class SnappShopScraperService extends AbstractScraperService
         )->toArray());
     }
 
-    protected function createVariantByResponse(int $scrapId, Product $product, $response): int
+    protected function saveVariantsFromResponse(int $scrapId, Product $product, $response): int
     {
         try {
             if ($response instanceof ConnectionException) {
@@ -191,14 +228,20 @@ class SnappShopScraperService extends AbstractScraperService
             }
             $saved = false;
             foreach ($data['variants'] ?? [] as $variant) {
+                $size = $this->parseSize(
+                    $attributes,
+                    $variant['attribute_ids'] ?? [],
+                    $data['attributes'] ?? [],
+                    $data['content']['title_fa'] ?? $data['page']['title'] ?? null
+                );
                 foreach ($variant['vendor'] ?? [] as $vendor) {
                     $variant = $this->updateOrCreateVariant(
                         $scrapId,
                         $product->id,
                         $vendor['vendor_product_info_id'] ?? '',
-                        $this->extractCarat($data['attributes'] ?? []),
+                        $this->parseCarat($data['attributes'] ?? []),
                         trim($sellers[$vendor['vendor_id']] ?? ''),
-                        $this->extractSize($attributes, $variant['attribute_ids'] ?? []),
+                        $size,
                         floatval(empty($vendor['special_price']) ? ($vendor['price'] ?? 0) : $vendor['special_price']) * 10
                     );
                     if ($variant) {
@@ -215,7 +258,7 @@ class SnappShopScraperService extends AbstractScraperService
         return static::ERROR_CATCH;
     }
 
-    protected function extractCarat(array $attributes): ?CaratEnum
+    protected function parseCarat(array $attributes): ?CaratEnum
     {
         foreach ($attributes as $attribute) {
             if (strpos($attribute['title'] ?? '', 'عیار') !== false) {
@@ -243,21 +286,55 @@ class SnappShopScraperService extends AbstractScraperService
         return null;
     }
 
-    protected function extractSize($attributes, $attributeIds): float
+    protected function parseSize($attributes, $attributeIds, array $productAttributes = [], ?string $title = null): float
     {
         foreach ($attributeIds as $attributeId) {
             if (isset($attributes[$attributeId['attribute_value_id']])) {
-                $vazn = $attributes[$attributeId['attribute_value_id']];
-                if (strpos($vazn, 'گرم') !== false) {
-                    return floatval($this->sanitizeNumber($vazn));
-                }
-                if (strpos($vazn, 'سوت') !== false) {
-                    return floatval($this->sanitizeNumber($vazn)) * 0.001;
+                $size = $this->convertWeightToGram($attributes[$attributeId['attribute_value_id']]);
+                if ($size !== null) {
+                    return $size;
                 }
             }
         }
 
+        foreach ($productAttributes as $attribute) {
+            if (strpos($attribute['title'] ?? '', 'وزن') !== false) {
+                $size = $this->convertWeightToGram($attribute['value'] ?? '');
+                if ($size !== null) {
+                    return $size;
+                }
+            }
+        }
+
+        if ($title) {
+            if (preg_match('/وزن\s*([\d.]+)\s*گرم/u', $title, $matches)) {
+                return floatval($matches[1]);
+            }
+            if (preg_match('/وزن\s*([\d.]+)\s*سوت/u', $title, $matches)) {
+                return floatval($matches[1]) * 0.001;
+            }
+        }
+
         return 0;
+    }
+
+    protected function convertWeightToGram(mixed $value): ?float
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return null;
+        }
+        if (is_numeric($value)) {
+            return floatval($value);
+        }
+        if (strpos($value, 'گرم') !== false) {
+            return floatval($this->sanitizeNumber($value));
+        }
+        if (strpos($value, 'سوت') !== false) {
+            return floatval($this->sanitizeNumber($value)) * 0.001;
+        }
+
+        return null;
     }
 
     protected function getHeaders(): array

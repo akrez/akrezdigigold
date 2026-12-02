@@ -57,7 +57,7 @@ class ScrapAnalyzeService extends Service
             $latestScraps = Scrap::query()
                 ->select('source', 'category')
                 ->selectRaw('MAX(id) as id')
-                ->whereNotNull('completed_at')
+                ->whereNotNull('variants_saved_at')
                 ->where('created_at', '>=', now()->subSeconds(self::CACHE_TTL))
                 ->groupBy('source', 'category')
                 ->get();
@@ -91,7 +91,7 @@ class ScrapAnalyzeService extends Service
         $result = [
             'source' => $scrap->source,
             'category' => $scrap->category,
-            'completed_at' => $scrap->completed_at,
+            'variants_saved_at' => $scrap->variants_saved_at,
             'variants' => array_fill_keys(CaratEnum::names(), null),
         ];
 

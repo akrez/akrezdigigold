@@ -20,7 +20,80 @@ class DigiKalaScraperService extends AbstractScraperService
         return SourceEnum::DIGIKALA;
     }
 
-    protected function callPage(string $category, array $pages): array
+    public function scrapeTotalPages(Scrap $scrap): void
+    {
+        try {
+            if ($scrap->total_pages) {
+                return;
+            }
+
+            $totalPages = $this->scrapePageBatch($scrap, [1]);
+            if ($totalPages !== null) {
+                $this->markTotalPages($scrap, $totalPages);
+            }
+        } catch (\Exception $e) {
+            $this->logError($e);
+        }
+    }
+
+    public function scrapePagesAndSaveProducts(Scrap $scrap): void
+    {
+        if (
+            ! $scrap->total_pages ||
+            $scrap->products_saved_at
+        ) {
+            return;
+        }
+
+        try {
+            $pageNumbers = range(1, $scrap->total_pages);
+            $savedPageNumbers = Page::query()->where('scrap_id', $scrap->id)->pluck('number')->all();
+            $missingPageNumbers = array_values(array_diff($pageNumbers, $savedPageNumbers));
+
+            if ($missingPageNumbers) {
+                foreach (array_chunk($missingPageNumbers, 10) as $pageNumbersBatch) {
+                    $this->scrapePageBatch($scrap, $pageNumbersBatch);
+                }
+            }
+
+            $savedPageNumbers = Page::query()->where('scrap_id', $scrap->id)->pluck('number')->all();
+            if (! array_diff($pageNumbers, $savedPageNumbers)) {
+                $this->markProductsSaved($scrap);
+            }
+        } catch (\Exception $e) {
+            $this->logError($e);
+        }
+    }
+
+    protected function scrapePageBatch(Scrap $scrap, array $pageNumbers): ?int
+    {
+        try {
+            $totalPages = 0;
+            $responses = $this->fetchPages($scrap->category, $pageNumbers);
+            foreach ($responses as $pageNumber => $response) {
+                if ($response instanceof ConnectionException) {
+                    $this->logError($response);
+                } elseif ($response->successful()) {
+                    $totalPages = intval($totalPages ?: $this->getTotalPages($response));
+                    $page = $this->updateOrCreatePage($scrap->id, $pageNumber);
+                    if ($page) {
+                        $this->completePage(
+                            $page,
+                            $this->saveProductsFromResponse($scrap, $page, $response)
+                        );
+                    }
+                }
+            }
+
+            return $totalPages;
+        } catch (\Exception $e) {
+            $this->logError($e);
+
+            return null;
+        }
+    }
+
+    protected function fetchPages(string $category, array $pages): array
     {
         return Http::pool(fn ($pool) => collect($pages)->map(
             fn ($page) => $pool->as($page)
@@ -34,50 +107,7 @@ class DigiKalaScraperService extends AbstractScraperService
         )->toArray());
     }
 
-    public function createPages(Scrap $scrap): void
-    {
-        if ($scrap->started_at) {
-            return;
-        }
-
-        $totalPages = $this->processPages($scrap, [1]);
-        if (! $totalPages) {
-            return;
-        }
-
-        for ($pageNumber = 1; $pageNumber <= $totalPages; $pageNumber++) {
-            $this->updateOrCreatePage($scrap->id, $pageNumber);
-        }
-        $this->startScrap($scrap);
-    }
-
-    protected function processPages(Scrap $scrap, array $pageNumbers): int
-    {
-        $totalPages = 0;
-        try {
-            $responses = $this->callPage($scrap->category, $pageNumbers);
-            foreach ($responses as $pageNumber => $response) {
-                if ($response instanceof ConnectionException) {
-                    $this->logError($response);
-                } elseif ($response->successful()) {
-                    $totalPages = intval($totalPages ?: $this->extractTotalPages($response));
-                    $page = $this->updateOrCreatePage($scrap->id, $pageNumber);
-                    if ($page) {
-                        $this->completePage(
-                            $page,
-                            $this->createProductByResponse($scrap, $page, $response)
-                        );
-                    }
-                }
-            }
-        } catch (\Exception $e) {
-            $this->logError($e);
-        }
-
-        return $totalPages;
-    }
-
-    protected function extractTotalPages(mixed $response): int
+    protected function getTotalPages(mixed $response): int
     {
         $widgets = (array) $response->json('data.widgets', []);
         foreach ($widgets as $widget) {
@@ -90,26 +120,7 @@ class DigiKalaScraperService extends AbstractScraperService
         return 0;
     }
 
-    public function createProducts(Scrap $scrap): void
-    {
-        try {
-            $allPages = Page::pending($scrap->id)
-                ->get()
-                ->pluck(null, 'number');
-
-            if ($allPages->isEmpty()) {
-                return;
-            }
-
-            foreach (array_chunk($allPages->pluck('number')->toArray(), 10) as $pageNumbers) {
-                $this->processPages($scrap, $pageNumbers);
-            }
-        } catch (\Exception $e) {
-            $this->logError($e);
-        }
-    }
-
-    protected function createProductByResponse(Scrap $scrap, Page $page, mixed $response): int
+    protected function saveProductsFromResponse(Scrap $scrap, Page $page, mixed $response): int
     {
         try {
             if ($response instanceof ConnectionException) {
@@ -121,7 +132,7 @@ class DigiKalaScraperService extends AbstractScraperService
                 return $response->status();
             }
 
-            $items = $this->extractProductsFromResponse($response);
+            $items = $this->parseProductsFromResponse($response);
             $saved = false;
             foreach ($items as $product) {
                 $product = $this->updateOrCreateProduct($scrap->id, $page->id, $product['id'], [
@@ -142,7 +153,7 @@ class DigiKalaScraperService extends AbstractScraperService
         return static::ERROR_CATCH;
     }
 
-    protected function extractProductsFromResponse(mixed $response): array
+    protected function parseProductsFromResponse(mixed $response): array
     {
         $widgets = (array) $response->json('data.widgets', []);
         $items = [];
@@ -166,20 +177,28 @@ class DigiKalaScraperService extends AbstractScraperService
         return $items;
     }
 
-    public function createVariants(Scrap $scrap): void
+    public function scrapeProductsAndSaveVariants(Scrap $scrap): void
     {
+        if (
+            ! $scrap->total_pages ||
+            ! $scrap->products_saved_at ||
+            $scrap->variants_saved_at
+        ) {
+            return;
+        }
+
         Product::pending($scrap->id)
             ->chunkById(60, function ($products) use ($scrap) {
                 try {
                     $products = $products->keyBy('external_id');
                     $externalIds = $products->map(fn ($p) => $p->external_id)->toArray();
-                    $responses = $this->callProduct($externalIds);
+                    $responses = $this->fetchProducts($externalIds);
                     foreach ($responses as $productId => $response) {
                         $product = $products[$productId] ?? null;
                         if ($product) {
                             $this->completeProduct(
                                 $product,
-                                $this->createVariantByResponseVariants($scrap->id, $product, $response)
+                                $this->saveVariantsFromResponse($scrap->id, $product, $response)
                             );
                         }
                     }
@@ -187,9 +206,16 @@ class DigiKalaScraperService extends AbstractScraperService
                     $this->logError($e);
                 }
             });
+
+        if (
+            Product::notPending($scrap->id)->count() > 0 &&
+            Product::pending($scrap->id)->count() === 0
+        ) {
+            $this->markVariantsSaved($scrap);
+        }
     }
 
-    protected function callProduct(array $productIds): array
+    protected function fetchProducts(array $productIds): array
     {
         return Http::pool(fn ($pool) => collect($productIds)->map(
             fn ($productId) => $pool->as($productId)
@@ -199,7 +225,7 @@ class DigiKalaScraperService extends AbstractScraperService
         )->toArray());
     }
 
-    protected function createVariantByResponseVariants(int $scrapId, Product $product, $response): int
+    protected function saveVariantsFromResponse(int $scrapId, Product $product, $response): int
     {
         try {
             if ($response instanceof ConnectionException) {
@@ -218,9 +244,9 @@ class DigiKalaScraperService extends AbstractScraperService
                     $scrapId,
                     $product->id,
                     $variant['id'] ?? '',
-                    $this->extractCarat($productData),
+                    $this->parseCarat($productData),
                     trim($variant['seller']['title'] ?? null),
-                    $this->extractSize($variant),
+                    $this->parseSize($variant),
                     floatval($variant['price']['selling_price'] ?? 0)
                 );
                 if ($variant) {
@@ -236,7 +262,7 @@ class DigiKalaScraperService extends AbstractScraperService
         return static::ERROR_CATCH;
     }
 
-    protected function extractCarat(array $data): ?CaratEnum
+    protected function parseCarat(array $data): ?CaratEnum
     {
         foreach ($data['specifications'] as $specification) {
             foreach ($specification['attributes'] as $attribute) {
@@ -268,7 +294,7 @@ class DigiKalaScraperService extends AbstractScraperService
         return null;
     }
 
-    protected function extractSize(array $data): float
+    protected function parseSize(array $data): float
     {
         return isset($data['size']['title'])
             ? floatval($this->sanitizeNumber($data['size']['title']))

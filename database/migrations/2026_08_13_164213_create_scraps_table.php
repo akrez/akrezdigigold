@@ -16,8 +16,9 @@ return new class extends Migration
             $table->string('source', 16);
             $table->string('scrap_key', 32);
             $table->string('category', 64);
-            $table->timestamp('started_at')->nullable();
-            $table->timestamp('completed_at')->nullable();
+            $table->unsignedSmallInteger('total_pages')->nullable();
+            $table->timestamp('products_saved_at')->nullable();
+            $table->timestamp('variants_saved_at')->nullable();
             $table->timestamps();
 
             $table->unique(['source', 'scrap_key', 'category']);

@@ -22,23 +22,15 @@ abstract class AbstractScraperService extends Service
 
     public function analyze(Scrap $scrap): int
     {
-        if ($scrap->completed_at) {
+        if ($scrap->variants_saved_at) {
             return 200;
         }
 
-        $this->createPages($scrap);
-        $this->createProducts($scrap);
-        $this->createVariants($scrap);
+        $this->scrapeTotalPages($scrap);
+        $this->scrapePagesAndSaveProducts($scrap);
+        $this->scrapeProductsAndSaveVariants($scrap);
 
-        if (
-            $scrap->started_at &&
-            (Page::notPending($scrap->id)->count() > 0) &&
-            (Product::notPending($scrap->id)->count() > 0) &&
-            (Page::pending($scrap->id)->count() == 0) &&
-            (Product::pending($scrap->id)->count() == 0)
-        ) {
-            $scrap->update(['completed_at' => now()]);
-
+        if ($scrap->variants_saved_at) {
             return 201;
         }
 
@@ -47,11 +39,11 @@ abstract class AbstractScraperService extends Service
 
     abstract public function getSourceEnum(): SourceEnum;
 
-    abstract public function createPages(Scrap $scrap): void;
+    abstract public function scrapeTotalPages(Scrap $scrap): void;
 
-    abstract public function createProducts(Scrap $scrap): void;
+    abstract public function scrapePagesAndSaveProducts(Scrap $scrap): void;
 
-    abstract public function createVariants(Scrap $scrap): void;
+    abstract public function scrapeProductsAndSaveVariants(Scrap $scrap): void;
 
     protected function completePage(Page $page, int $httpStatus): bool
     {
@@ -63,9 +55,19 @@ abstract class AbstractScraperService extends Service
         return $product->update(['http_status' => $httpStatus]);
     }
 
-    protected function startScrap(Scrap $scrap): bool
+    protected function markTotalPages(Scrap $scrap, int $totalPages): bool
     {
-        return $scrap->update(['started_at' => now()]);
+        return $scrap->update(['total_pages' => $totalPages]);
+    }
+
+    protected function markProductsSaved(Scrap $scrap): bool
+    {
+        return $scrap->update(['products_saved_at' => now()]);
+    }
+
+    protected function markVariantsSaved(Scrap $scrap): bool
+    {
+        return $scrap->update(['variants_saved_at' => now()]);
     }
 
     public function firstOrCreateScrap(string $scrapKey, string $category): ?Scrap
