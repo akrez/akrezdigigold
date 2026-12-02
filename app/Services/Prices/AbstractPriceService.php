@@ -6,7 +6,7 @@ use App\Enums\CaratEnum;
 use App\Enums\SourceEnum;
 use App\Services\Service;
 
-abstract class PriceService extends Service
+abstract class AbstractPriceService extends Service
 {
     abstract public function getSourceEnum(): SourceEnum;
 

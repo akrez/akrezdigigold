@@ -5,7 +5,7 @@ namespace App\Events;
 use App\Models\Scrap;
 use Illuminate\Foundation\Events\Dispatchable;
 
-class ScrapAnalyzed
+class ScrapCompletedEvent
 {
     use Dispatchable;
 

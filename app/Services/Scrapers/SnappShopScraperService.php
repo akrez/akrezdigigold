@@ -10,7 +10,7 @@ use App\Models\Scrap;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
-class SnappShopScraperService extends ScraperService
+class SnappShopScraperService extends AbstractScraperService
 {
     protected const API_BASE = 'https://apix.snappshop.ir';
 

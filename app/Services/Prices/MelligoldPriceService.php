@@ -4,7 +4,7 @@ namespace App\Services\Prices;
 
 use App\Enums\SourceEnum;
 
-class MelligoldPriceService extends PriceService
+class MelligoldPriceService extends AbstractPriceService
 {
     public function getEndpoint(): string
     {

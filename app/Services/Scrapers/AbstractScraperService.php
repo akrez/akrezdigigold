@@ -10,7 +10,7 @@ use App\Models\Scrap;
 use App\Models\Variant;
 use App\Services\Service;
 
-abstract class ScraperService extends Service
+abstract class AbstractScraperService extends Service
 {
     const ERROR_CONNECTION = 0;
 

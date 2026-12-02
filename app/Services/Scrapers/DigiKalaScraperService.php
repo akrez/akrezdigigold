@@ -11,7 +11,7 @@ use Arr;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
-class DigiKalaScraperService extends ScraperService
+class DigiKalaScraperService extends AbstractScraperService
 {
     protected const API_BASE = 'https://api.digikala.com';
 

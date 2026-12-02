@@ -9,7 +9,7 @@ use App\Models\Variant;
 use Illuminate\Support\Facades\Cache;
 use Lang;
 
-class ScrapService extends Service
+class ScrapAnalyzeService extends Service
 {
     const SHORT_SUMMARY_LENGTH = 10;
 

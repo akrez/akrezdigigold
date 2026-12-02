@@ -11,7 +11,7 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
-class PriceService extends Service
+class PriceFetchService extends Service
 {
     const RETRY_TIMES = 3;
 

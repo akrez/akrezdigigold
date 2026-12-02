@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\SourceEnum;
+use App\Services\PriceFetchService;
 use App\Services\Prices\DigikalaPriceService;
 use App\Services\Prices\EcogoldPriceService;
 use App\Services\Prices\MelligoldPriceService;
@@ -10,7 +11,6 @@ use App\Services\Prices\MilligoldPriceService;
 use App\Services\Prices\TalaseaPriceService;
 use App\Services\Prices\TechnogoldPriceService;
 use App\Services\Prices\WallgoldPriceService;
-use App\Services\PriceService;
 use Illuminate\Console\Command;
 
 class PriceFetchCommand extends Command
@@ -32,7 +32,7 @@ class PriceFetchCommand extends Command
             return Command::FAILURE;
         }
 
-        app(PriceService::class)->fetch($services, $priceKey);
+        app(PriceFetchService::class)->fetch($services, $priceKey);
 
         return self::SUCCESS;
     }

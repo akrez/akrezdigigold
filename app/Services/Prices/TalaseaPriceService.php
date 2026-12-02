@@ -4,7 +4,7 @@ namespace App\Services\Prices;
 
 use App\Enums\SourceEnum;
 
-class TalaseaPriceService extends PriceService
+class TalaseaPriceService extends AbstractPriceService
 {
     public function getEndpoint(): string
     {

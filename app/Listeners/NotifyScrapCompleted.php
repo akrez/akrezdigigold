@@ -3,21 +3,21 @@
 namespace App\Listeners;
 
 use App\Enums\CaratEnum;
-use App\Events\ScrapAnalyzed;
+use App\Events\ScrapCompletedEvent;
 use App\Services\BaleService;
-use App\Services\ScrapService;
+use App\Services\ScrapAnalyzeService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
-class NotifyScrapStatus implements ShouldQueue
+class NotifyScrapCompleted implements ShouldQueue
 {
     public function __construct(
-        protected ScrapService $scrapService,
+        protected ScrapAnalyzeService $scrapService,
         protected BaleService $bale,
     ) {}
 
-    public function handle(ScrapAnalyzed $event): void
+    public function handle(ScrapCompletedEvent $event): void
     {
         $summary = $this->scrapService->buildShortSummaryCache();
         $scrapSummary = $this->extractScrapSource($summary, $event->scrap);
