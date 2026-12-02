@@ -34,6 +34,11 @@ class Scrap extends Model
         'completed_at',
     ];
 
+    protected $casts = [
+        'started_at' => 'datetime',
+        'completed_at' => 'datetime',
+    ];
+
     public function pages(): HasMany
     {
         return $this->hasMany(Page::class);
