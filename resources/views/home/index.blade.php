@@ -226,20 +226,6 @@
             '#6a994e',
         ];
 
-        const faviconImages = {};
-        let chartInstance = null;
-
-        Object.entries(sourceMeta).forEach(([source, meta]) => {
-            if (!meta.favicon) {
-                return;
-            }
-
-            const image = new Image();
-            image.src = meta.favicon;
-            image.onload = () => chartInstance?.update('none');
-            faviconImages[source] = image;
-        });
-
         const buildChartData = (series) => {
             const times = new Set();
 
@@ -350,7 +336,6 @@
                         y: point.y,
                         text: `${dataset.label} ${formatPrice(dataset.data[lastIndex])}`,
                         color: dataset.borderColor,
-                        favicon: faviconImages[dataset.source],
                     });
                 });
 
@@ -382,32 +367,42 @@
                 ctx.direction = 'rtl';
 
                 entries.forEach((entry) => {
+                    const textWidth = ctx.measureText(entry.text).width;
+                    const paddingX = 8;
+                    const boxWidth = textWidth + paddingX * 2;
+                    const boxHeight = 24;
+                    const boxX = Math.max(
+                        chartArea.left + 2,
+                        Math.min(entry.x - boxWidth / 2, chartArea.right - boxWidth - 2),
+                    );
+                    const boxY = entry.labelY - boxHeight / 2;
+                    const centerX = boxX + boxWidth / 2;
+
                     ctx.strokeStyle = entry.color;
                     ctx.globalAlpha = 0.35;
                     ctx.lineWidth = 1;
                     ctx.beginPath();
                     ctx.moveTo(entry.x, entry.y);
-                    ctx.lineTo(entry.x, entry.labelY);
+                    ctx.lineTo(centerX, entry.labelY);
                     ctx.stroke();
                     ctx.globalAlpha = 1;
 
-                    ctx.lineWidth = 4;
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-                    ctx.strokeText(entry.text, entry.x, entry.labelY);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+                    ctx.beginPath();
+                    if (typeof ctx.roundRect === 'function') {
+                        ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 12);
+                    } else {
+                        ctx.rect(boxX, boxY, boxWidth, boxHeight);
+                    }
+                    ctx.fill();
+
+                    ctx.strokeStyle = entry.color;
+                    ctx.globalAlpha = 0.5;
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
 
                     ctx.fillStyle = entry.color;
-                    ctx.fillText(entry.text, entry.x, entry.labelY);
-
-                    if (entry.favicon && entry.favicon.complete && entry.favicon.naturalWidth > 0) {
-                        const size = 10;
-                        ctx.drawImage(
-                            entry.favicon,
-                            entry.x - size / 2,
-                            entry.y - size / 2,
-                            size,
-                            size,
-                        );
-                    }
+                    ctx.fillText(entry.text, centerX, entry.labelY);
                 });
 
                 ctx.restore();
@@ -420,7 +415,7 @@
             const chartData = buildChartData(chartSeries);
 
             if (chartData.datasets.length) {
-                chartInstance = new window.Chart(canvas.getContext('2d'), {
+                new window.Chart(canvas.getContext('2d'), {
                     type: 'line',
                     data: chartData,
                     plugins: [valueLabelsPlugin],
