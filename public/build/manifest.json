@@ -40,7 +40,7 @@
     "src": "node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-latin-wght-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BwrL-5HU.css",
+    "file": "assets/app-CsizUPCW.css",
     "name": "app",
     "names": [
       "app.css"
@@ -49,7 +49,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-Dqx36THj.js",
+    "file": "assets/app-Cd9PtvLw.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

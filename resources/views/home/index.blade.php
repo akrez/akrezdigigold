@@ -5,68 +5,77 @@
 @section('content')
 
     <div class="container-fluid">
-        <div x-data="summary()">
-            <div class="row">
-                <div class="col-12 col-xl-8 mx-auto py-3">
-                    <canvas id="chart-prices-CARAT_18" style="height: 256px;"></canvas>
+
+        <div class="row" x-data="summary()">
+            <div class="col-6 col-xl-2">
+            </div>
+            <div class="col-12 col-xl-8">
+                <div class="row">
+                    <div class="col-12 py-3">
+                        <canvas id="chart-prices-CARAT_18" style="height: 256px;"></canvas>
+                    </div>
+                    <template x-if="tabs.length">
+                        <div class="col-12">
+                            <div class="row">
+                                <div class="col-12">
+                                    <ul class="nav nav-pills nav-fill gap-0 p-0">
+                                        <template x-for="tab in tabs" :key="tab.key">
+                                            <li class="nav-item">
+                                                <button type="button" class="nav-link w-100 border border-primary p-2"
+                                                    :class="activeTabKey === tab.key ? 'active' : ''"
+                                                    @click="activeTabKey = tab.key">
+                                                    <span class="small" x-text="tab.trans.source"></span><br>
+                                                    <span class="small" x-text="tab.trans.category"></span><br>
+                                                    <span class="small" x-text="tab.trans.carat"></span>
+                                                </button>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                                <div class="col-12">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-sm align-middle mt-2">
+                                            <thead class="bg-200 text-900">
+                                                <tr class="table-dark">
+                                                    <th></th>
+                                                    <th>قیمت هر گرم</th>
+                                                    <th>وزن</th>
+                                                    <th>قیمت</th>
+                                                </tr>
+                                            </thead>
+                                            <template x-for="tab in tabs" :key="tab.key">
+                                                <template x-for="(variant, index) in (tab.variants || []).slice(0, 10)"
+                                                    :key="variant.id">
+                                                    <tbody :class="{ 'table-secondary': index % 2 == 1 }"
+                                                        x-show="activeTabKey === tab.key">
+                                                        <tr>
+                                                            <td rowspan="2" class="text-center p-0">
+                                                                <img :src="variant.img" class="max-50px" alt="">
+                                                            </td>
+                                                            <td colspan="2">
+                                                                <a class="text-decoration-none" target="_blank"
+                                                                    :href="variant.url" x-text="variant.ttl"></a>
+                                                            </td>
+                                                            <td x-text="variant.sel"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="font-monospace" x-text="variant.ppgf"></td>
+                                                            <td class="font-monospace" x-text="variant.siz"></td>
+                                                            <td class="font-monospace" x-text="variant.prcf"></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </template>
+                                            </template>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </div>
-            <template x-if="tabs.length">
-                <div class="row">
-                    <div class="col-12 col-xl-8 mx-auto">
-
-                        <ul class="nav nav-pills nav-fill gap-0 p-0">
-                            <template x-for="tab in tabs" :key="tab.key">
-                                <li class="nav-item">
-                                    <button type="button" class="nav-link w-100 border border-primary p-2"
-                                        :class="activeTabKey === tab.key ? 'active' : ''" @click="activeTabKey = tab.key">
-                                        <span class="small" x-text="tab.trans.source"></span><br>
-                                        <span class="small" x-text="tab.trans.category"></span><br>
-                                        <span class="small" x-text="tab.trans.carat"></span>
-                                    </button>
-                                </li>
-                            </template>
-                        </ul>
-
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-sm align-middle mt-2">
-                                <thead class="bg-200 text-900">
-                                    <tr class="table-dark">
-                                        <th></th>
-                                        <th>قیمت هر گرم</th>
-                                        <th>وزن</th>
-                                        <th>قیمت</th>
-                                    </tr>
-                                </thead>
-                                <template x-for="tab in tabs" :key="tab.key">
-                                    <template x-for="(variant, index) in (tab.variants || []).slice(0, 10)"
-                                        :key="variant.id">
-                                        <tbody :class="{ 'table-secondary': index % 2 == 1 }"
-                                            x-show="activeTabKey === tab.key">
-                                            <tr>
-                                                <td rowspan="2" class="text-center p-0">
-                                                    <img :src="variant.img" class="max-50px" alt="">
-                                                </td>
-                                                <td colspan="2">
-                                                    <a class="text-decoration-none" target="_blank" :href="variant.url"
-                                                        x-text="variant.ttl"></a>
-                                                </td>
-                                                <td x-text="variant.sel"></td>
-                                            </tr>
-                                            <tr>
-                                                <td class="font-monospace" x-text="variant.ppgf"></td>
-                                                <td class="font-monospace" x-text="variant.siz"></td>
-                                                <td class="font-monospace" x-text="variant.prcf"></td>
-                                            </tr>
-                                        </tbody>
-                                    </template>
-                                </template>
-                            </table>
-                        </div>
-
-                    </div>
-                </div>
-            </template>
+            <div class="col-6 col-xl-2">
+            </div>
         </div>
 
     </div>
@@ -117,13 +126,16 @@
                         Object.entries(scrap.variants).forEach(([caratKey, variants]) => {
                             if (variants && variants.length > 0) {
                                 tabs.push({
-                                    key: scrap.source + '_' + scrap.category + '_' + caratKey,
+                                    key: scrap.source + '_' + scrap.category +
+                                        '_' + caratKey,
                                     source: scrap.source,
                                     category: scrap.category,
                                     carat: caratKey,
                                     trans: {
-                                        source: this.getSourceTrans(scrap.source),
-                                        category: this.getCategoryTrans(scrap.category),
+                                        source: this.getSourceTrans(scrap
+                                            .source),
+                                        category: this.getCategoryTrans(scrap
+                                            .category),
                                         carat: this.getCaratTrans(caratKey),
                                     },
                                     variants: variants,
@@ -231,7 +243,7 @@
                                         font: {
                                             family: '"Vazirmatn Variable", sans-serif'
                                         },
-                                        callback: function (value, index, ticks) {
+                                        callback: function(value, index, ticks) {
                                             return (value / 1000).toFixed(0);
                                         }
                                     }
