@@ -11,11 +11,11 @@
     "enums.CaratEnum.CARAT_900": "900 carat",
     "enums.CaratEnum.CARAT_9999": "999.9 carat",
     "enums.SourceEnum.DIGIKALA": "Digikala",
-    "enums.SourceEnum.SNAPSHOP": "Snapshop",
-    "enums.SourceEnum.WALLGOLD": "Wallgold",
-    "enums.SourceEnum.TECHNOGOLD": "Technogold",
-    "enums.SourceEnum.TALASEA": "Talasea",
+    "enums.SourceEnum.ECOGOLD": "Ecogold",
     "enums.SourceEnum.MELLIGOLD": "Melligold",
     "enums.SourceEnum.MILLIGOLD": "Milligold",
-    "enums.SourceEnum.ECOGOLD": "Ecogold"
+    "enums.SourceEnum.SNAPSHOP": "Snapshop",
+    "enums.SourceEnum.TALASEA": "Talasea",
+    "enums.SourceEnum.TECHNOGOLD": "Technogold",
+    "enums.SourceEnum.WALLGOLD": "Wallgold"
 }
