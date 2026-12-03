@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CaratEnum;
+use App\Enums\SourceEnum;
 use App\Services\PriceFetchService;
 use App\Services\ScrapAnalyzeService;
 use Illuminate\Http\Request;
@@ -14,8 +16,10 @@ class HomeController extends Controller
         $priceService = app(PriceFetchService::class);
 
         return view('home.index', [
-            'summary' => $scrapService->buildShortSummaryCache(),
-            'chart' => $priceService->buildChartCache(),
+            'cheapest_variants' => $scrapService->getCheapestVariantsCache(),
+            'charts' => $priceService->getChartsCache(),
+            'sources' => SourceEnum::collection(),
+            'carats' => CaratEnum::collection(),
         ]);
     }
 }

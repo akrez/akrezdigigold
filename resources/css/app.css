@@ -26,3 +26,38 @@
         var(--bs-bg-opacity, 1)
     ) !important;
 }
+
+.source-tab {
+    --source-color: var(--bs-primary);
+    background-color: #fff;
+    transition:
+        color 0.15s ease-in-out,
+        background-color 0.15s ease-in-out,
+        border-color 0.15s ease-in-out;
+}
+
+.source-tab:hover {
+    color: var(--source-color) !important;
+    border-color: var(--source-color) !important;
+}
+
+.source-tab.active {
+    color: #fff !important;
+    background-color: var(--source-color) !important;
+    border-color: var(--source-color) !important;
+}
+
+.source-tab .tab-meta {
+    font-size: 0.7rem;
+}
+
+.source-tab.active .tab-meta {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.source-favicon {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    flex: 0 0 26px;
+}

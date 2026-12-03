@@ -33,6 +33,8 @@ class PriceFetchCommand extends Command
             // SourceEnum::TECHNOGOLD->name => TechnogoldPriceService::class,
         ], $priceKey);
 
+        app(PriceFetchService::class)->forgetChartsCache();
+
         return self::SUCCESS;
     }
 }

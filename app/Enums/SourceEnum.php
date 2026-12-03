@@ -18,14 +18,28 @@ enum SourceEnum
     public function favicon(): string
     {
         return match ($this) {
-            self::DIGIKALA => 'https://www.digikala.com/android-icon-192x192.png',
+            self::DIGIKALA => 'https://www.digikala.com/favicon.ico',
             self::SNAPSHOP => 'https://snappshop.ir/favicon.ico',
-            self::WALLGOLD => 'https://wallgold.ir/icons/favicon-96x96.png',
+            self::WALLGOLD => 'https://wallgold.ir/favicon.ico',
             self::TECHNOGOLD => 'https://technogold.gold/favicon.ico',
             self::TALASEA => 'https://talasea.ir/favicon.ico',
-            self::MELLIGOLD => 'https://melligold.com/assets/icons/favicon.png',
+            self::MELLIGOLD => 'https://melligold.com/favicon.ico',
             self::MILLIGOLD => 'https://milli.gold/favicon.ico',
             self::ECOGOLD => 'https://ecogold.ir/favicon.ico',
+        };
+    }
+
+    public function color(): string
+    {
+        return match ($this) {
+            self::DIGIKALA   => '#EF4056',
+            self::SNAPSHOP   => '#00BFA5',
+            self::WALLGOLD   => '#D4AF37',
+            self::TECHNOGOLD => '#1E40AF',
+            self::TALASEA    => '#00A896',
+            self::MELLIGOLD  => '#008F65',
+            self::MILLIGOLD  => '#2563EB',
+            self::ECOGOLD    => '#84A91D',
         };
     }
 
@@ -35,6 +49,7 @@ enum SourceEnum
             'name' => $this->name,
             'trans' => $this->trans(),
             'favicon' => $this->favicon(),
+            'color' => $this->color(),
         ];
     }
 }

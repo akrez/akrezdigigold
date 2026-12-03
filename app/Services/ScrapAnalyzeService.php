@@ -2,129 +2,79 @@
 
 namespace App\Services;
 
-use App\Enums\CaratEnum;
-use App\Enums\SourceEnum;
-use App\Models\Scrap;
-use App\Models\Variant;
+use App\Http\Resources\VariantResource;
 use Illuminate\Support\Facades\Cache;
-use Lang;
+use Illuminate\Support\Facades\DB;
 
 class ScrapAnalyzeService extends Service
 {
-    const SHORT_SUMMARY_LENGTH = 20;
+    const CHEAPEST_CACHE_TTL = 600;
 
-    const CACHE_TTL = 7200;
+    const CHEAPEST_VARIANTS_LIMIT = 10;
 
-    const CACHE_KEY_SECTION_SUMMARY = 'summary';
+    const CHEAPEST_VARIANTS_HOURS = 240;
 
-    const CACHE_KEY_SECTION_SHORT_SUMMARY = 'short_summary';
-
-    protected function getCacheKey(?string $section): string
+    protected function getCheapestVariantsCacheKey(): string
     {
-        return implode('::', [__CLASS__, __FUNCTION__, $section]);
+        return implode('::', [__CLASS__, __FUNCTION__, 'cheapest_variants', self::CHEAPEST_VARIANTS_LIMIT, self::CHEAPEST_VARIANTS_HOURS]);
     }
 
-    public function forgetCache(): void
+    public function forgetCheapestVariantsCache(): void
     {
-        Cache::forget($this->getCacheKey(self::CACHE_KEY_SECTION_SUMMARY));
-        Cache::forget($this->getCacheKey(self::CACHE_KEY_SECTION_SHORT_SUMMARY));
+        Cache::forget($this->getCheapestVariantsCacheKey());
     }
 
-    public function buildShortSummaryCache(): array
+    public function getCheapestVariantsCache(): array
     {
-        return Cache::remember($this->getCacheKey(self::CACHE_KEY_SECTION_SHORT_SUMMARY), self::CACHE_TTL, function () {
-            $summary = $this->buildSummaryCache();
-            foreach ($summary['scraps'] as $scrapKey => $scrap) {
-                foreach ($scrap['variants'] as $carat => $variants) {
-                    $summary['scraps'][$scrapKey]['variants'][$carat] = array_slice((array) $variants, 0, self::SHORT_SUMMARY_LENGTH);
-                }
-            }
-
-            return $summary;
+        return Cache::remember($this->getCheapestVariantsCacheKey(), self::CHEAPEST_CACHE_TTL, function () {
+            return $this->getCheapestVariants(self::CHEAPEST_VARIANTS_LIMIT, self::CHEAPEST_VARIANTS_HOURS);
         });
     }
 
-    public function buildSummaryCache(): array
+    public function getCheapestVariants(int $limit, int $hours)
     {
-        return Cache::remember($this->getCacheKey(self::CACHE_KEY_SECTION_SUMMARY), self::CACHE_TTL, function () {
-            $result = [
-                'carats' => CaratEnum::collection(),
-                'categories' => [],
-                'sources' => [],
-                'scraps' => [],
-            ];
+        $latestScraps = DB::table('scraps')
+            ->selectRaw('MAX(id)')
+            ->where('variants_saved_at', '>=', now()->subHours($hours))
+            ->groupBy('source', 'category');
 
-            $latestScraps = Scrap::query()
-                ->select('source', 'category')
-                ->selectRaw('MAX(id) as id')
-                ->whereNotNull('variants_saved_at')
-                ->where('created_at', '>=', now()->subSeconds(self::CACHE_TTL))
-                ->groupBy('source', 'category')
-                ->get();
-            foreach ($latestScraps as $scrap) {
-                $result['categories'][$scrap->category] = [
-                    'name' => $scrap->category,
-                    'trans' => Lang::has('categories.'.$scrap->category) ? __('categories.'.$scrap->category) : $scrap->category,
-                ];
-                $result['sources'][$scrap->source] = SourceEnum::fromString($scrap->source)->resource();
-            }
-            $result['categories'] = array_values($result['categories']);
-            $result['sources'] = array_values($result['sources']);
+        $rankedVariants = DB::table('variants')
+            ->join('scraps', 'scraps.id', '=', 'variants.scrap_id')
+            ->join('products', 'products.id', '=', 'variants.product_id')
+            ->whereIn('scraps.id', $latestScraps)
+            ->where('variants.price_per_gram', '>', 0)
+            ->select([
+                'scraps.source',
+                'scraps.category',
+                'products.title',
+                'products.product_url',
+                'products.image_url',
+                'variants.id',
+                'variants.price',
+                'variants.size',
+                'variants.carat',
+                'variants.seller',
+            ])->selectRaw('
+                ROW_NUMBER() OVER (
+                    PARTITION BY scraps.source, scraps.category, variants.carat
+                    ORDER BY variants.price_per_gram ASC, variants.id ASC
+                ) AS row_num
+            ');
 
-            $scraps = Scrap::query()
-                ->whereIn('id', $latestScraps->pluck('id'))
-                ->get();
-
-            foreach ($scraps as $scrap) {
-                $scrap = $this->buildScrapSummary($scrap);
-                if ($scrap) {
-                    $result['scraps'][] = $scrap;
-                }
-            }
-
-            return $result;
-        });
-    }
-
-    protected function buildScrapSummary(Scrap $scrap): array
-    {
-        $result = [
-            'source' => $scrap->source,
-            'category' => $scrap->category,
-            'variants_saved_at' => $scrap->variants_saved_at?->toDateTimeString(),
-            'variants' => array_fill_keys(CaratEnum::names(), null),
-        ];
-
-        $variants = Variant::query()
-            ->where('scrap_id', $scrap->id)
-            ->with(['product'])
-            ->whereNotNull('carat')
-            ->where('size', '>', 0)
-            ->where('price_per_gram', '>', 0)
-            ->orderBy('price_per_gram')
+        $variants = DB::query()
+            ->fromSub($rankedVariants, 'ranked')
+            ->where('row_num', '<=', $limit)
             ->get();
 
-        $variants->each(function ($variant) use (&$result) {
-            $price = intval($variant->price);
-            $pricePerGram = intval($price / $variant->size);
-            $result['variants'][$variant->carat][] = [
-                'id' => $variant->id,
-                //
-                'ttl' => $variant->product->title,
-                'siz' => $variant->size,
-                'url' => $variant->product->product_url,
-                'img' => $variant->product->image_url,
-                'sel' => $variant->seller,
-                'src' => $variant->scrap->source,
-                //
-                'prcr' => $price,
-                'prcf' => number_format(intval($price / 10)),
-                //
-                'ppgr' => $pricePerGram,
-                'ppgf' => number_format(intval($pricePerGram / 10)),
-            ];
-        });
+        $result = [];
+        foreach ($variants as $variant) {
+            $key = $variant->carat . '::' . $variant->category . '::' . $variant->source;
+            if (empty($result[$key])) {
+                $result[$key] = ['source' => $variant->source,  'category' => $variant->category,  'carat' => $variant->carat,  'variants' => []];
+            }
+            $result[$key]['variants'][] = (new VariantResource($variant))->resolve();
+        }
 
-        return $result;
+        return array_values($result);
     }
 }

@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Enums\SourceEnum;
 use App\Events\ScrapCompletedEvent;
-use App\Services\ScrapAnalyzeService;
 use App\Services\Scrapers\DigiKalaScraperService;
 use App\Services\Scrapers\SnappShopScraperService;
 use Illuminate\Console\Command;
@@ -48,12 +47,9 @@ class ScrapAnalyzeCommand extends Command
         }
 
         $status = $scraperService->analyze($scrap);
-        if ($status > 200) {
-            app(ScrapAnalyzeService::class)->forgetCache();
-            if ($status == 201) {
-                $scrap->refresh();
-                ScrapCompletedEvent::dispatch($scrap);
-            }
+        if ($status == 201) {
+            $scrap->refresh();
+            ScrapCompletedEvent::dispatch($scrap);
         }
         $this->info('End');
 

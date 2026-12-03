@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\CaratEnum;
 use App\Enums\SourceEnum;
+use App\Http\Resources\PriceResource;
 use App\Models\Price;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Pool;
@@ -19,11 +20,9 @@ class PriceFetchService extends Service
 
     const TIMEOUT_SECONDS = 10;
 
-    const CACHE_TTL = 59;
+    const CHARTS_CACHE_TTL = 59;
 
-    const CACHE_SUB_SECONDS = 3600;
-
-    const CACHE_KEY_SECTION_CHART = 'chart';
+    const CHARTS_CACHE_SUB_SECONDS = 3600;
 
     public function fetch(array $serviceClassNames, ?string $priceKey): ?Price
     {
@@ -68,30 +67,39 @@ class PriceFetchService extends Service
         }
     }
 
-    protected function getCacheKey(?string $section): string
+    protected function getChartsCacheKey(): string
     {
-        return implode('::', [__CLASS__, __FUNCTION__, $section]);
+        return implode('::', [__CLASS__, __FUNCTION__, 'charts', self::CHARTS_CACHE_SUB_SECONDS]);
     }
 
-    public function buildChartCache(): array
+    public function forgetChartsCache(): void
     {
-        return Cache::remember($this->getCacheKey(self::CACHE_KEY_SECTION_CHART), self::CACHE_TTL, function () {
-            $result = [
-                'prices' => array_fill_keys(CaratEnum::names(), array_fill_keys(SourceEnum::names(), [])),
-            ];
-            $prices = Price::query()
-                ->where('created_at', '>=', now()->subSeconds(self::CACHE_SUB_SECONDS))
-                ->orderBy('created_at', 'ASC')
-                ->get();
-            foreach ($prices as $price) {
-                $result['prices'][$price->carat][$price->source][] = [
-                    'price' => $price->price,
-                    'created_at' => $price->created_at->format('Y-m-d H:i:s'),
-                ];
-            }
+        Cache::forget($this->getChartsCacheKey());
+    }
 
-            return $result;
+    public function getChartsCache(): array
+    {
+        return Cache::remember($this->getChartsCacheKey(), self::CHARTS_CACHE_TTL, function () {
+            return $this->getCharts(self::CHARTS_CACHE_SUB_SECONDS);
         });
+    }
+
+    public function getCharts(int $seconds): array
+    {
+        $result = [];
+        $prices = Price::query()
+            ->where('created_at', '>=', now()->subSeconds($seconds))
+            ->orderBy('created_at', 'ASC')
+            ->get();
+        foreach ($prices as $price) {
+            $key = $price->carat.'::'.$price->source;
+            if (empty($result[$key])) {
+                $result[$key] = ['source' => $price->source,  'carat' => $price->carat,  'prices' => []];
+            }
+            $result[$key]['prices'][] = (new PriceResource($price))->resolve();
+        }
+
+        return array_values($result);
     }
 
     protected function store(SourceEnum $source, CaratEnum $carat, int $price, ?string $priceKey): ?Price

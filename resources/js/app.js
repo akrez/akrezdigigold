@@ -1,8 +1,4 @@
 import "@fontsource-variable/vazirmatn";
-import Alpine from "alpinejs";
-import Chart from 'chart.js/auto';
+import Chart from "chart.js/auto";
 
-window.Alpine = Alpine;
 window.Chart = Chart;
-
-Alpine.start();
