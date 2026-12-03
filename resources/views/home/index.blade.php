@@ -288,8 +288,8 @@
             return { labels, datasets };
         };
 
-        const endLabelsPlugin = {
-            id: 'endLabels',
+        const valueLabelsPlugin = {
+            id: 'valueLabels',
             afterDatasetsDraw(chart) {
                 const { ctx, chartArea } = chart;
                 if (!chartArea) {
@@ -315,7 +315,32 @@
                         return;
                     }
 
-                    const point = meta.data[lastIndex];
+                    const middleX = (chartArea.left + chartArea.right) / 2;
+                    let middleIndex = -1;
+                    let middleDistance = Infinity;
+
+                    for (let i = 0; i < dataset.data.length; i++) {
+                        if (dataset.data[i] === null || dataset.data[i] === undefined) {
+                            continue;
+                        }
+
+                        const candidate = meta.data[i];
+                        if (!candidate) {
+                            continue;
+                        }
+
+                        const distance = Math.abs(candidate.x - middleX);
+                        if (distance < middleDistance) {
+                            middleDistance = distance;
+                            middleIndex = i;
+                        }
+                    }
+
+                    if (middleIndex === -1) {
+                        return;
+                    }
+
+                    const point = meta.data[middleIndex];
                     if (!point) {
                         return;
                     }
@@ -335,65 +360,43 @@
 
                 entries.sort((a, b) => a.y - b.y);
 
-                const gap = 26;
-                let previous = chartArea.top - gap;
-                entries.forEach((entry) => {
-                    entry.labelY = Math.max(entry.y, previous + gap);
-                    previous = entry.labelY;
-                });
+                const availableHeight = chartArea.bottom - chartArea.top - 12;
+                const gap = Math.min(26, availableHeight / Math.max(entries.length - 1, 1));
+                const totalGap = (entries.length - 1) * gap;
+                const averageY = entries.reduce((sum, entry) => sum + entry.y, 0) / entries.length;
 
-                const overflow = entries[entries.length - 1].labelY - (chartArea.bottom - 6);
-                if (overflow > 0) {
-                    entries.forEach((entry) => {
-                        entry.labelY -= overflow;
-                    });
-                }
+                let startY = averageY - totalGap / 2;
+                startY = Math.max(
+                    chartArea.top + 6,
+                    Math.min(startY, chartArea.bottom - 6 - totalGap),
+                );
+
+                entries.forEach((entry, index) => {
+                    entry.labelY = startY + index * gap;
+                });
 
                 ctx.save();
                 ctx.font = '700 14px "Vazirmatn Variable", sans-serif';
                 ctx.textBaseline = 'middle';
+                ctx.textAlign = 'center';
                 ctx.direction = 'rtl';
 
                 entries.forEach((entry) => {
-                    const drawRight = entry.x < chartArea.right - 130;
-                    const anchorX = drawRight ? entry.x + 8 : entry.x - 8;
-                    const textWidth = ctx.measureText(entry.text).width;
-                    const paddingX = 8;
-                    const boxWidth = textWidth + paddingX * 2;
-                    const boxHeight = 24;
-                    const boxX = drawRight ? anchorX : anchorX - boxWidth;
-                    const boxY = entry.labelY - boxHeight / 2;
-
                     ctx.strokeStyle = entry.color;
                     ctx.globalAlpha = 0.35;
                     ctx.lineWidth = 1;
                     ctx.beginPath();
                     ctx.moveTo(entry.x, entry.y);
-                    ctx.lineTo(drawRight ? boxX : boxX + boxWidth, entry.labelY);
+                    ctx.lineTo(entry.x, entry.labelY);
                     ctx.stroke();
                     ctx.globalAlpha = 1;
 
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-                    ctx.beginPath();
-                    if (typeof ctx.roundRect === 'function') {
-                        ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 12);
-                    } else {
-                        ctx.rect(boxX, boxY, boxWidth, boxHeight);
-                    }
-                    ctx.fill();
-
-                    ctx.strokeStyle = entry.color;
-                    ctx.globalAlpha = 0.5;
-                    ctx.stroke();
-                    ctx.globalAlpha = 1;
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                    ctx.strokeText(entry.text, entry.x, entry.labelY);
 
                     ctx.fillStyle = entry.color;
-                    ctx.textAlign = drawRight ? 'left' : 'right';
-                    ctx.fillText(
-                        entry.text,
-                        drawRight ? boxX + paddingX : boxX + boxWidth - paddingX,
-                        entry.labelY,
-                    );
+                    ctx.fillText(entry.text, entry.x, entry.labelY);
 
                     if (entry.favicon && entry.favicon.complete && entry.favicon.naturalWidth > 0) {
                         const size = 10;
@@ -420,7 +423,7 @@
                 chartInstance = new window.Chart(canvas.getContext('2d'), {
                     type: 'line',
                     data: chartData,
-                    plugins: [endLabelsPlugin],
+                    plugins: [valueLabelsPlugin],
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
