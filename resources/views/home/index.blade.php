@@ -101,7 +101,7 @@
                     <h2 id="price-chart-title" class="h6 text-secondary mb-2">نمودار قیمت طلای ۱۸ عیار</h2>
 
                     @if ($chartSeries->isNotEmpty())
-                        <div class="position-relative" style="height: clamp(280px, 42vh, 340px);">
+                        <div class="position-relative" style="height: clamp(210px, 31.5vh, 255px);">
                             <canvas id="price-chart" role="img"
                                 aria-label="نمودار قیمت طلای ۱۸ عیار از منابع مختلف"></canvas>
                         </div>
