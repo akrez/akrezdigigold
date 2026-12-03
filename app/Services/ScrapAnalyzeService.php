@@ -11,7 +11,7 @@ use Lang;
 
 class ScrapAnalyzeService extends Service
 {
-    const SHORT_SUMMARY_LENGTH = 10;
+    const SHORT_SUMMARY_LENGTH = 20;
 
     const CACHE_TTL = 7200;
 
@@ -49,9 +49,9 @@ class ScrapAnalyzeService extends Service
         return Cache::remember($this->getCacheKey(self::CACHE_KEY_SECTION_SUMMARY), self::CACHE_TTL, function () {
             $result = [
                 'carats' => CaratEnum::collection(),
-                'scraps' => [],
                 'categories' => [],
                 'sources' => [],
+                'scraps' => [],
             ];
 
             $latestScraps = Scrap::query()
@@ -91,7 +91,7 @@ class ScrapAnalyzeService extends Service
         $result = [
             'source' => $scrap->source,
             'category' => $scrap->category,
-            'variants_saved_at' => $scrap->variants_saved_at,
+            'variants_saved_at' => $scrap->variants_saved_at?->toDateTimeString(),
             'variants' => array_fill_keys(CaratEnum::names(), null),
         ];
 
