@@ -105,8 +105,8 @@
                             <canvas id="price-chart" role="img"
                                 aria-label="نمودار قیمت طلای ۱۸ عیار از منابع مختلف"></canvas>
                         </div>
-                        <div class="chart-legend d-flex flex-wrap gap-2 mt-2" id="chart-legend"
-                            aria-label="راهنمای نمودار"></div>
+                        <div class="chart-legend d-flex flex-wrap justify-content-center gap-2 mt-2"
+                            id="chart-legend" aria-label="راهنمای نمودار"></div>
                     @else
                         <div class="alert alert-light border mb-0">داده‌ای برای نمودار موجود نیست.</div>
                     @endif
@@ -269,6 +269,7 @@
                     label: meta.trans || item.source,
                     data,
                     latest,
+                    baseColor: color,
                     borderColor: color,
                     backgroundColor: color + '22',
                     borderWidth: 2,
@@ -286,21 +287,51 @@
         const canvas = document.getElementById('price-chart');
         const legendContainer = document.getElementById('chart-legend');
 
-        const renderLegend = (datasets) => {
+        const highlightDataset = (chart, activeIndex) => {
+            if (!chart) {
+                return;
+            }
+
+            chart.data.datasets.forEach((dataset, index) => {
+                const isActive = index === activeIndex;
+
+                dataset.borderWidth = isActive ? 4 : 1.5;
+                dataset.borderColor = isActive ? dataset.baseColor : dataset.baseColor + '33';
+            });
+
+            chart.update('none');
+        };
+
+        const resetHighlight = (chart) => {
+            if (!chart) {
+                return;
+            }
+
+            chart.data.datasets.forEach((dataset) => {
+                dataset.borderWidth = 2;
+                dataset.borderColor = dataset.baseColor;
+            });
+
+            chart.update('none');
+        };
+
+        const renderLegend = (datasets, chart) => {
             if (!legendContainer) {
                 return;
             }
 
             legendContainer.innerHTML = '';
 
-            datasets.forEach((dataset) => {
+            datasets.forEach((dataset, index) => {
                 if (dataset.latest === null) {
                     return;
                 }
 
-                const item = document.createElement('div');
+                const item = document.createElement('button');
+                item.type = 'button';
                 item.className = 'chart-legend-item';
-                item.style.setProperty('--legend-color', dataset.borderColor);
+                item.style.setProperty('--legend-color', dataset.baseColor);
+                item.setAttribute('aria-pressed', 'true');
 
                 const swatch = document.createElement('span');
                 swatch.className = 'chart-legend-swatch';
@@ -314,16 +345,51 @@
                 price.textContent = formatPrice(dataset.latest);
 
                 item.append(swatch, name, price);
+
+                item.addEventListener('click', () => {
+                    if (!chart) {
+                        return;
+                    }
+
+                    const meta = chart.getDatasetMeta(index);
+                    const isVisible = !meta.hidden;
+
+                    chart.setDatasetVisibility(index, !isVisible);
+                    chart.update();
+
+                    item.classList.toggle('is-hidden', isVisible);
+                    item.setAttribute('aria-pressed', isVisible ? 'false' : 'true');
+                    resetHighlight(chart);
+                });
+
+                item.addEventListener('mouseenter', () => {
+                    if (!chart || chart.getDatasetMeta(index).hidden) {
+                        return;
+                    }
+
+                    highlightDataset(chart, index);
+                });
+
+                item.addEventListener('mouseleave', () => resetHighlight(chart));
+                item.addEventListener('focus', () => {
+                    if (!chart || chart.getDatasetMeta(index).hidden) {
+                        return;
+                    }
+
+                    highlightDataset(chart, index);
+                });
+                item.addEventListener('blur', () => resetHighlight(chart));
+
                 legendContainer.appendChild(item);
             });
         };
 
         if (canvas && chartSeries.length) {
             const chartData = buildChartData(chartSeries);
-            renderLegend(chartData.datasets);
+            let chart = null;
 
             if (chartData.datasets.length) {
-                new window.Chart(canvas.getContext('2d'), {
+                chart = new window.Chart(canvas.getContext('2d'), {
                     type: 'line',
                     data: chartData,
                     options: {
@@ -385,6 +451,8 @@
                     },
                 });
             }
+
+            renderLegend(chartData.datasets, chart);
         }
 
         document.querySelectorAll('[data-tab-target]').forEach((button) => {
