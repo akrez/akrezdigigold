@@ -105,6 +105,8 @@
                             <canvas id="price-chart" role="img"
                                 aria-label="نمودار قیمت طلای ۱۸ عیار از منابع مختلف"></canvas>
                         </div>
+                        <div class="chart-legend d-flex flex-wrap gap-2 mt-2" id="chart-legend"
+                            aria-label="راهنمای نمودار"></div>
                     @else
                         <div class="alert alert-light border mb-0">داده‌ای برای نمودار موجود نیست.</div>
                     @endif
@@ -252,19 +254,26 @@
                 });
 
                 const color = meta.color || palette[index % palette.length];
+                const data = labels.map((time) => (time in priceMap ? priceMap[time] : null));
+
+                let latest = null;
+                for (let i = data.length - 1; i >= 0; i--) {
+                    if (data[i] !== null && data[i] !== undefined) {
+                        latest = data[i];
+                        break;
+                    }
+                }
 
                 return {
                     source: item.source,
                     label: meta.trans || item.source,
-                    data: labels.map((time) => (time in priceMap ? priceMap[time] : null)),
+                    data,
+                    latest,
                     borderColor: color,
                     backgroundColor: color + '22',
                     borderWidth: 2,
-                    pointRadius: 3,
-                    pointHoverRadius: 5,
-                    pointBackgroundColor: color,
-                    pointBorderColor: '#fff',
-                    pointBorderWidth: 1,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
                     tension: 0.25,
                     fill: false,
                     spanGaps: true,
@@ -274,151 +283,49 @@
             return { labels, datasets };
         };
 
-        const valueLabelsPlugin = {
-            id: 'valueLabels',
-            afterDatasetsDraw(chart) {
-                const { ctx, chartArea } = chart;
-                if (!chartArea) {
-                    return;
-                }
-
-                const entries = [];
-
-                chart.data.datasets.forEach((dataset, index) => {
-                    const meta = chart.getDatasetMeta(index);
-                    if (meta.hidden) {
-                        return;
-                    }
-
-                    let lastIndex = -1;
-                    for (let i = dataset.data.length - 1; i >= 0; i--) {
-                        if (dataset.data[i] !== null && dataset.data[i] !== undefined) {
-                            lastIndex = i;
-                            break;
-                        }
-                    }
-                    if (lastIndex === -1) {
-                        return;
-                    }
-
-                    const middleX = (chartArea.left + chartArea.right) / 2;
-                    let middleIndex = -1;
-                    let middleDistance = Infinity;
-
-                    for (let i = 0; i < dataset.data.length; i++) {
-                        if (dataset.data[i] === null || dataset.data[i] === undefined) {
-                            continue;
-                        }
-
-                        const candidate = meta.data[i];
-                        if (!candidate) {
-                            continue;
-                        }
-
-                        const distance = Math.abs(candidate.x - middleX);
-                        if (distance < middleDistance) {
-                            middleDistance = distance;
-                            middleIndex = i;
-                        }
-                    }
-
-                    if (middleIndex === -1) {
-                        return;
-                    }
-
-                    const point = meta.data[middleIndex];
-                    if (!point) {
-                        return;
-                    }
-
-                    entries.push({
-                        x: point.x,
-                        y: point.y,
-                        text: `${dataset.label} ${formatPrice(dataset.data[lastIndex])}`,
-                        color: dataset.borderColor,
-                    });
-                });
-
-                if (!entries.length) {
-                    return;
-                }
-
-                entries.sort((a, b) => a.y - b.y);
-
-                const availableHeight = chartArea.bottom - chartArea.top - 12;
-                const gap = Math.min(26, availableHeight / Math.max(entries.length - 1, 1));
-                const totalGap = (entries.length - 1) * gap;
-                const averageY = entries.reduce((sum, entry) => sum + entry.y, 0) / entries.length;
-
-                let startY = averageY - totalGap / 2;
-                startY = Math.max(
-                    chartArea.top + 6,
-                    Math.min(startY, chartArea.bottom - 6 - totalGap),
-                );
-
-                entries.forEach((entry, index) => {
-                    entry.labelY = startY + index * gap;
-                });
-
-                ctx.save();
-                ctx.font = '700 14px "Vazirmatn Variable", sans-serif';
-                ctx.textBaseline = 'middle';
-                ctx.textAlign = 'center';
-                ctx.direction = 'rtl';
-
-                entries.forEach((entry) => {
-                    const textWidth = ctx.measureText(entry.text).width;
-                    const paddingX = 8;
-                    const boxWidth = textWidth + paddingX * 2;
-                    const boxHeight = 24;
-                    const boxX = Math.max(
-                        chartArea.left + 2,
-                        Math.min(entry.x - boxWidth / 2, chartArea.right - boxWidth - 2),
-                    );
-                    const boxY = entry.labelY - boxHeight / 2;
-                    const centerX = boxX + boxWidth / 2;
-
-                    ctx.strokeStyle = entry.color;
-                    ctx.globalAlpha = 0.35;
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.moveTo(entry.x, entry.y);
-                    ctx.lineTo(centerX, entry.labelY);
-                    ctx.stroke();
-                    ctx.globalAlpha = 1;
-
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-                    ctx.beginPath();
-                    if (typeof ctx.roundRect === 'function') {
-                        ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 12);
-                    } else {
-                        ctx.rect(boxX, boxY, boxWidth, boxHeight);
-                    }
-                    ctx.fill();
-
-                    ctx.strokeStyle = entry.color;
-                    ctx.globalAlpha = 0.5;
-                    ctx.stroke();
-                    ctx.globalAlpha = 1;
-
-                    ctx.fillStyle = entry.color;
-                    ctx.fillText(entry.text, centerX, entry.labelY);
-                });
-
-                ctx.restore();
-            },
-        };
-
         const canvas = document.getElementById('price-chart');
+        const legendContainer = document.getElementById('chart-legend');
+
+        const renderLegend = (datasets) => {
+            if (!legendContainer) {
+                return;
+            }
+
+            legendContainer.innerHTML = '';
+
+            datasets.forEach((dataset) => {
+                if (dataset.latest === null) {
+                    return;
+                }
+
+                const item = document.createElement('div');
+                item.className = 'chart-legend-item';
+                item.style.setProperty('--legend-color', dataset.borderColor);
+
+                const swatch = document.createElement('span');
+                swatch.className = 'chart-legend-swatch';
+
+                const name = document.createElement('span');
+                name.className = 'chart-legend-name';
+                name.textContent = dataset.label;
+
+                const price = document.createElement('span');
+                price.className = 'chart-legend-price';
+                price.textContent = formatPrice(dataset.latest);
+
+                item.append(swatch, name, price);
+                legendContainer.appendChild(item);
+            });
+        };
 
         if (canvas && chartSeries.length) {
             const chartData = buildChartData(chartSeries);
+            renderLegend(chartData.datasets);
 
             if (chartData.datasets.length) {
                 new window.Chart(canvas.getContext('2d'), {
                     type: 'line',
                     data: chartData,
-                    plugins: [valueLabelsPlugin],
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,

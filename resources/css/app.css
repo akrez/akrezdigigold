@@ -61,3 +61,34 @@
     object-fit: contain;
     flex: 0 0 26px;
 }
+
+.chart-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 999px;
+    background-color: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    font-size: 0.8rem;
+    line-height: 1.2;
+}
+
+.chart-legend-swatch {
+    width: 18px;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--legend-color), transparent);
+    flex: 0 0 18px;
+}
+
+.chart-legend-name {
+    color: #495057;
+}
+
+.chart-legend-price {
+    color: var(--legend-color);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
