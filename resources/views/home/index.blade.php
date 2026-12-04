@@ -113,7 +113,7 @@
                                 aria-label="نمودار قیمت طلای ۱۸ عیار از منابع مختلف"></canvas>
                         </div>
                         <div class="chart-legend d-flex flex-wrap justify-content-center gap-2 mt-2"
-                            id="chart-legend" aria-label="راهنمای نمودار"></div>
+                            id="chart-legend" dir="ltr" aria-label="راهنمای نمودار"></div>
                     @else
                         <div class="alert alert-light border mb-0">داده‌ای برای نمودار موجود نیست.</div>
                     @endif
@@ -332,7 +332,7 @@
             const entries = datasets
                 .map((dataset, index) => ({ dataset, index }))
                 .filter((entry) => entry.dataset.latest !== null)
-                .sort((a, b) => a.dataset.latest - b.dataset.latest);
+                .sort((a, b) => b.dataset.latest - a.dataset.latest);
 
             entries.forEach(({ dataset, index }) => {
                 const item = document.createElement('button');

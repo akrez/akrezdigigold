@@ -60,6 +60,20 @@
     height: 26px;
     object-fit: contain;
     flex: 0 0 26px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background-color: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 767.98px) {
+    #product-tabs .nav-item {
+        flex: 1 1 auto;
+    }
+
+    #product-tabs .nav-link {
+        width: 100%;
+    }
 }
 
 .chart-legend-item {
@@ -74,6 +88,7 @@
     font-family: inherit;
     font-size: 0.8rem;
     line-height: 1.2;
+    direction: rtl;
     cursor: pointer;
     transition: opacity 0.15s ease-in-out;
 }
