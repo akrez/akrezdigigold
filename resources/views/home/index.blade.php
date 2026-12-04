@@ -19,6 +19,13 @@
         return implode('_', [$group['source'], $group['category'], $group['carat']]);
     };
 
+    $defaultGroupIndex = collect($groups)->search(
+        fn (array $group): bool => $group['source'] === 'DIGIKALA'
+            && $group['category'] === 'parsian-gold-coin'
+            && $group['carat'] === 'CARAT_18',
+    );
+    $defaultGroupIndex = $defaultGroupIndex === false ? 0 : $defaultGroupIndex;
+
     $itemListElements = [];
     $seenUrls = [];
     foreach ($groups as $group) {
@@ -118,7 +125,7 @@
                     @if (count($groups))
                         <div class="row">
                             <div class="col-12">
-                                <ul class="nav nav-pills flex-wrap gap-2 p-0" id="product-tabs">
+                                <ul class="nav nav-pills flex-wrap justify-content-center gap-2 p-0" id="product-tabs">
                                     @foreach ($groups as $groupIndex => $group)
                                         @php
                                             $key = $groupKey($group);
@@ -131,13 +138,13 @@
                                         @endphp
                                         <li class="nav-item">
                                             <button type="button"
-                                                class="nav-link source-tab border rounded px-3 py-2 d-flex align-items-center gap-3 {{ $groupIndex === 0 ? 'active' : '' }}"
+                                                class="nav-link source-tab border rounded px-3 py-2 d-flex align-items-center gap-3 {{ $groupIndex === $defaultGroupIndex ? 'active' : '' }}"
                                                 style="--source-color: {{ $sourceColor }};"
                                                 data-tab-target="{{ $key }}"
-                                                aria-pressed="{{ $groupIndex === 0 ? 'true' : 'false' }}">
+                                                aria-pressed="{{ $groupIndex === $defaultGroupIndex ? 'true' : 'false' }}">
                                                 @if ($sourceFavicon)
                                                     <img src="{{ $sourceFavicon }}"
-                                                        class="source-favicon rounded"
+                                                        class="source-favicon rounded border border-white"
                                                         alt="{{ $sourceLabel }}" loading="lazy"
                                                         onerror="this.style.display='none'">
                                                 @endif
@@ -165,7 +172,7 @@
                                         @foreach ($groups as $groupIndex => $group)
                                             @php $key = $groupKey($group); @endphp
                                             @foreach ($group['variants'] as $variantIndex => $variant)
-                                                <tbody class="variant-group {{ $variantIndex % 2 === 1 ? 'table-secondary' : '' }} {{ $groupIndex === 0 ? '' : 'd-none' }}"
+                                                <tbody class="variant-group {{ $variantIndex % 2 === 1 ? 'table-secondary' : '' }} {{ $groupIndex === $defaultGroupIndex ? '' : 'd-none' }}"
                                                     data-group="{{ $key }}">
                                                     <tr>
                                                         <td rowspan="2" class="text-center p-0">
@@ -322,11 +329,12 @@
 
             legendContainer.innerHTML = '';
 
-            datasets.forEach((dataset, index) => {
-                if (dataset.latest === null) {
-                    return;
-                }
+            const entries = datasets
+                .map((dataset, index) => ({ dataset, index }))
+                .filter((entry) => entry.dataset.latest !== null)
+                .sort((a, b) => a.dataset.latest - b.dataset.latest);
 
+            entries.forEach(({ dataset, index }) => {
                 const item = document.createElement('button');
                 item.type = 'button';
                 item.className = 'chart-legend-item';
