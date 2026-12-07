@@ -131,12 +131,12 @@
                     <section class="price-bar py-2" aria-label="آخرین قیمت طلا">
                         <div class="row g-2">
                             @foreach ($latestPrices as $latestPrice)
-                                <div class="col-6 col-md-4 col-lg-3">
+                                <div class="col-12 col-md-4 col-lg-3">
                                     <div class="price-bar-card h-100 d-flex align-items-center justify-content-between gap-2 rounded border bg-white px-2 py-2"
                                         style="--source-color: {{ $latestPrice['color'] }};">
                                         <div class="d-flex align-items-center gap-2 price-bar-name">
                                             @if ($latestPrice['favicon'])
-                                                <img src="{{ $latestPrice['favicon'] }}" class="price-bar-favicon d-none d-md-block"
+                                                <img src="{{ $latestPrice['favicon'] }}" class="price-bar-favicon"
                                                     alt="{{ $latestPrice['label'] }}" loading="lazy">
                                             @endif
                                             <span class="fw-semibold small text-truncate">{{ $latestPrice['label'] }}</span>
