@@ -10,6 +10,7 @@ use App\Services\Prices\MelligoldPriceService;
 use App\Services\Prices\MilligoldPriceService;
 use App\Services\Prices\TalaseaPriceService;
 use App\Services\Prices\TechnogoldPriceService;
+use App\Services\Prices\TgjuPriceService;
 use App\Services\Prices\WallgoldPriceService;
 use Illuminate\Console\Command;
 
@@ -30,7 +31,8 @@ class PriceFetchCommand extends Command
             SourceEnum::MELLIGOLD->name => MelligoldPriceService::class,
             SourceEnum::MILLIGOLD->name => MilligoldPriceService::class,
             SourceEnum::ECOGOLD->name => EcogoldPriceService::class,
-            // SourceEnum::TECHNOGOLD->name => TechnogoldPriceService::class,
+            SourceEnum::TGJU->name => TgjuPriceService::class,
+            SourceEnum::TECHNOGOLD->name => TechnogoldPriceService::class,
         ], $priceKey);
 
         app(PriceFetchService::class)->forgetChartsCache();

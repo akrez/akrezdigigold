@@ -17,5 +17,6 @@
     "enums.SourceEnum.SNAPSHOP": "Snapshop",
     "enums.SourceEnum.TALASEA": "Talasea",
     "enums.SourceEnum.TECHNOGOLD": "Technogold",
+    "enums.SourceEnum.TGJU": "TGJU",
     "enums.SourceEnum.WALLGOLD": "Wallgold"
 }

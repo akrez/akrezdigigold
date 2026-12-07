@@ -111,12 +111,14 @@
 @endpush
 
 @section('content')
-    @if ($latestPrices->isNotEmpty())
-        <section class="price-bar py-2" aria-label="آخرین قیمت طلا">
-            <div class="container-fluid">
-                <div class="row g-2">
+
+    <div class="container-fluid">
+        <div class="row">
+
+            @if ($latestPrices->isNotEmpty())
+                <div class="row g-2 price-bar py-2" aria-label="آخرین قیمت طلا">
                     @foreach ($latestPrices as $latestPrice)
-                        <div class="col-12 col-lg-2">
+                        <div class="col-12 col-md-4 col-lg-3">
                             <div class="price-bar-card h-100 d-flex align-items-center justify-content-between gap-2 rounded border bg-white px-2 py-2"
                                 style="--source-color: {{ $latestPrice['color'] }};">
                                 <div class="d-flex align-items-center gap-2 price-bar-name">
@@ -135,12 +137,8 @@
                         </div>
                     @endforeach
                 </div>
-            </div>
-        </section>
-    @endif
+            @endif
 
-    <div class="container-fluid">
-        <div class="row">
             <aside class="col-12 col-xl-2 order-1 order-xl-1" aria-label="تبلیغات">
                 <div class="ad-slot" data-ad-slot="side-1"></div>
             </aside>

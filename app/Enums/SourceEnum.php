@@ -14,6 +14,7 @@ enum SourceEnum
     case MELLIGOLD;
     case MILLIGOLD;
     case ECOGOLD;
+    case TGJU;
 
     public function favicon(): string
     {
@@ -26,6 +27,7 @@ enum SourceEnum
             self::MELLIGOLD => 'https://melligold.com/favicon.ico',
             self::MILLIGOLD => 'https://milli.gold/favicon.ico',
             self::ECOGOLD => 'https://ecogold.ir/favicon.ico',
+            self::TGJU => 'https://www.tgju.org/favicon.ico',
         };
     }
 
@@ -40,6 +42,7 @@ enum SourceEnum
             self::MELLIGOLD => '#008F65',
             self::MILLIGOLD => '#2563EB',
             self::ECOGOLD => '#84A91D',
+            self::TGJU => '#0EA5E9',
         };
     }
 
