@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Enums\CaratEnum;
+use App\Enums\SourceEnum;
 use App\Events\ScrapCompletedEvent;
 use App\Services\BaleService;
 use App\Services\ScrapAnalyzeService;
@@ -19,22 +20,30 @@ class NotifyScrapCompleted implements ShouldQueue
 
     public function handle(ScrapCompletedEvent $event): void
     {
-        $summary = $this->scrapService->buildShortSummaryCache();
-        $scrapSummary = $this->extractScrapSource($summary, $event->scrap);
+        $summary = $this->scrapService->getCheapestVariantsCache();
+        $scrapSummary = $this->extractScrapSummary(
+            $summary,
+            $event->scrap->source,
+            $event->scrap->category,
+        );
         if (! $scrapSummary) {
             return;
         }
-        $variant = $scrapSummary['variants'][CaratEnum::CARAT_18->name][0] ?? null;
+        $variant = $scrapSummary['variants'][0] ?? null;
         if (! $variant) {
             return;
         }
-        $hashtag = '#SCRAP_'.$scrapSummary['source']['name'];
+        $source = SourceEnum::fromString($scrapSummary['source']);
+        if (! $source) {
+            return;
+        }
+        $hashtag = '#SCRAP_'.$source->name;
         $this->deleteMessages($hashtag);
         $caption = [
             '*'.$variant['ttl'].'*',
             implode(' ', [
                 'بهترین قیمت سکه و شمش طلای',
-                '*'.$scrapSummary['source']['trans'].'*',
+                '*'.$source->trans().'*',
                 'تا ساعت',
                 verta()->format('H:i'),
                 'تاریخ',
@@ -74,11 +83,29 @@ class NotifyScrapCompleted implements ShouldQueue
         }
     }
 
-    protected function extractScrapSource(array &$summary, string $sourceEnumName): ?array
+    /**
+     * @param  array<int, array{
+     *     source: string,
+     *     category: string,
+     *     carat: string,
+     *     variants: array<int, array<string, mixed>>
+     * }>  $summary
+     * @return array{
+     *     source: string,
+     *     category: string,
+     *     carat: string,
+     *     variants: array<int, array<string, mixed>>
+     * }|null
+     */
+    protected function extractScrapSummary(array $summary, string $source, string $category): ?array
     {
-        foreach ($summary['sources'] as $source) {
-            if ($source['name'] === $sourceEnumName) {
-                return $source['trans'];
+        foreach ($summary as $scrapSummary) {
+            if (
+                $scrapSummary['source'] === $source
+                && $scrapSummary['category'] === $category
+                && $scrapSummary['carat'] === CaratEnum::CARAT_18->name
+            ) {
+                return $scrapSummary;
             }
         }
 
