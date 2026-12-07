@@ -32,14 +32,14 @@ enum SourceEnum
     public function color(): string
     {
         return match ($this) {
-            self::DIGIKALA   => '#EF4056',
-            self::SNAPSHOP   => '#00BFA5',
-            self::WALLGOLD   => '#D4AF37',
+            self::DIGIKALA => '#EF4056',
+            self::SNAPSHOP => '#00BFA5',
+            self::WALLGOLD => '#D4AF37',
             self::TECHNOGOLD => '#1E40AF',
-            self::TALASEA    => '#00A896',
-            self::MELLIGOLD  => '#008F65',
-            self::MILLIGOLD  => '#2563EB',
-            self::ECOGOLD    => '#84A91D',
+            self::TALASEA => '#00A896',
+            self::MELLIGOLD => '#008F65',
+            self::MILLIGOLD => '#2563EB',
+            self::ECOGOLD => '#84A91D',
         };
     }
 
