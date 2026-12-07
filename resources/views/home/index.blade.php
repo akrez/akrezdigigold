@@ -137,8 +137,7 @@
                                         <div class="d-flex align-items-center gap-2 price-bar-name">
                                             @if ($latestPrice['favicon'])
                                                 <img src="{{ $latestPrice['favicon'] }}" class="price-bar-favicon d-none d-md-block"
-                                                    alt="{{ $latestPrice['label'] }}" loading="lazy"
-                                                    onerror="this.style.display='none'">
+                                                    alt="{{ $latestPrice['label'] }}" loading="lazy">
                                             @endif
                                             <span class="fw-semibold small text-truncate">{{ $latestPrice['label'] }}</span>
                                         </div>
