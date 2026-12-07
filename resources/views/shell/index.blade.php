@@ -194,7 +194,7 @@
 
     <script>
         const pageConfig = {
-            commandUrl: @json(route('shell.store')),
+            commandUrl: @json(route('admin.shell.store')),
             csrfToken: @json(csrf_token()),
         };
 
