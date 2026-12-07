@@ -136,7 +136,7 @@
                                         style="--source-color: {{ $latestPrice['color'] }};">
                                         <div class="d-flex align-items-center gap-2 price-bar-name">
                                             @if ($latestPrice['favicon'])
-                                                <img src="{{ $latestPrice['favicon'] }}" class="price-bar-favicon"
+                                                <img src="{{ $latestPrice['favicon'] }}" class="price-bar-favicon d-none d-md-block"
                                                     alt="{{ $latestPrice['label'] }}" loading="lazy"
                                                     onerror="this.style.display='none'">
                                             @endif
