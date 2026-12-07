@@ -24,7 +24,7 @@ enum SourceEnum
             self::WALLGOLD => 'https://wallgold.ir/favicon.ico',
             self::TECHNOGOLD => 'https://technogold.gold/favicon.ico',
             self::TALASEA => 'https://talasea.ir/favicon.ico',
-            self::MELLIGOLD => 'https://melligold.com/favicon.ico',
+            self::MELLIGOLD => 'https://melligold.com/media/icon/favicon.ico',
             self::MILLIGOLD => 'https://milli.gold/favicon.ico',
             self::ECOGOLD => 'https://ecogold.ir/favicon.ico',
             self::TGJU => 'https://www.tgju.org/favicon.ico',
