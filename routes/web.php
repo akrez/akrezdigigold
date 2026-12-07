@@ -6,7 +6,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index']);
 
-Route::controller(ShellController::class)->prefix(config('app.shell_prefix'))->name('shell.')->group(function () {
-    Route::get('/', 'index')->name('index');
-    Route::post('/', 'store')->name('store');
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::controller(ShellController::class)->prefix(config('app.shell_prefix'))->name('shell.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+    });
 });
