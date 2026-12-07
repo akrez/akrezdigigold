@@ -9,6 +9,27 @@
     $sourceMeta = collect($sources)->keyBy('name');
     $chartSeries = collect($charts)->where('carat', 'CARAT_18')->values();
 
+    $latestPrices = $chartSeries
+        ->map(function (array $series) use ($sourceMeta): ?array {
+            $lastPrice = collect($series['prices'] ?? [])->last();
+            if (empty($lastPrice['price'])) {
+                return null;
+            }
+
+            $meta = $sourceMeta[$series['source']] ?? [];
+
+            return [
+                'source' => $series['source'],
+                'label' => $meta['trans'] ?? $series['source'],
+                'favicon' => $meta['favicon'] ?? null,
+                'color' => $meta['color'] ?? '#6c757d',
+                'price' => (int) $lastPrice['price'],
+            ];
+        })
+        ->filter()
+        ->sortByDesc('price')
+        ->values();
+
     $categoryLabel = function (string $category): string {
         $key = 'categories.' . $category;
 
@@ -90,6 +111,34 @@
 @endpush
 
 @section('content')
+    @if ($latestPrices->isNotEmpty())
+        <section class="price-bar py-2" aria-label="آخرین قیمت طلا">
+            <div class="container-fluid">
+                <div class="row g-2">
+                    @foreach ($latestPrices as $latestPrice)
+                        <div class="col-12 col-lg-2">
+                            <div class="price-bar-card h-100 d-flex align-items-center justify-content-between gap-2 rounded border bg-white px-2 py-2"
+                                style="--source-color: {{ $latestPrice['color'] }};">
+                                <div class="d-flex align-items-center gap-2 price-bar-name">
+                                    @if ($latestPrice['favicon'])
+                                        <img src="{{ $latestPrice['favicon'] }}" class="price-bar-favicon"
+                                            alt="{{ $latestPrice['label'] }}" loading="lazy"
+                                            onerror="this.style.display='none'">
+                                    @endif
+                                    <span class="fw-semibold small text-truncate">{{ $latestPrice['label'] }}</span>
+                                </div>
+                                <span class="price-bar-value fw-bold text-nowrap">
+                                    {{ \Illuminate\Support\Number::format(intdiv($latestPrice['price'], 10), locale: 'fa') }}
+                                    <span class="price-bar-unit small fw-normal">تومان</span>
+                                </span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     <div class="container-fluid">
         <div class="row">
             <aside class="col-12 col-xl-2 order-1 order-xl-1" aria-label="تبلیغات">
