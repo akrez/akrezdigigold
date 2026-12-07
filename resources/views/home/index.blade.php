@@ -23,7 +23,7 @@
                 'label' => $meta['trans'] ?? $series['source'],
                 'favicon' => $meta['favicon'] ?? null,
                 'color' => $meta['color'] ?? '#6c757d',
-                'price' => (int) $lastPrice['price'],
+                'price' => (int) $lastPrice['price'] * 10,
             ];
         })
         ->filter()

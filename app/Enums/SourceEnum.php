@@ -42,7 +42,7 @@ enum SourceEnum
             self::MELLIGOLD => '#008F65',
             self::MILLIGOLD => '#2563EB',
             self::ECOGOLD => '#84A91D',
-            self::TGJU => '#0EA5E9',
+            self::TGJU => '#000000',
         };
     }
 
