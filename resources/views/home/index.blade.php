@@ -115,30 +115,6 @@
     <div class="container-fluid">
         <div class="row">
 
-            @if ($latestPrices->isNotEmpty())
-                <div class="row g-2 price-bar py-2" aria-label="آخرین قیمت طلا">
-                    @foreach ($latestPrices as $latestPrice)
-                        <div class="col-12 col-md-4 col-lg-3">
-                            <div class="price-bar-card h-100 d-flex align-items-center justify-content-between gap-2 rounded border bg-white px-2 py-2"
-                                style="--source-color: {{ $latestPrice['color'] }};">
-                                <div class="d-flex align-items-center gap-2 price-bar-name">
-                                    @if ($latestPrice['favicon'])
-                                        <img src="{{ $latestPrice['favicon'] }}" class="price-bar-favicon"
-                                            alt="{{ $latestPrice['label'] }}" loading="lazy"
-                                            onerror="this.style.display='none'">
-                                    @endif
-                                    <span class="fw-semibold small text-truncate">{{ $latestPrice['label'] }}</span>
-                                </div>
-                                <span class="price-bar-value fw-bold text-nowrap">
-                                    {{ \Illuminate\Support\Number::format(intdiv($latestPrice['price'], 10), locale: 'fa') }}
-                                    <span class="price-bar-unit small fw-normal">تومان</span>
-                                </span>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-
             <aside class="col-12 col-xl-2 order-1 order-xl-1" aria-label="تبلیغات">
                 <div class="ad-slot" data-ad-slot="side-1"></div>
             </aside>
@@ -150,6 +126,32 @@
                         مقایسه قیمت طلا از فروشگاه‌های معتبر و مشاهده ارزان‌ترین محصولات بر اساس قیمت هر گرم.
                     </p>
                 </header>
+
+                @if ($latestPrices->isNotEmpty())
+                    <section class="price-bar py-2" aria-label="آخرین قیمت طلا">
+                        <div class="row g-2">
+                            @foreach ($latestPrices as $latestPrice)
+                                <div class="col-12 col-md-4 col-lg-3">
+                                    <div class="price-bar-card h-100 d-flex align-items-center justify-content-between gap-2 rounded border bg-white px-2 py-2"
+                                        style="--source-color: {{ $latestPrice['color'] }};">
+                                        <div class="d-flex align-items-center gap-2 price-bar-name">
+                                            @if ($latestPrice['favicon'])
+                                                <img src="{{ $latestPrice['favicon'] }}" class="price-bar-favicon"
+                                                    alt="{{ $latestPrice['label'] }}" loading="lazy"
+                                                    onerror="this.style.display='none'">
+                                            @endif
+                                            <span class="fw-semibold small text-truncate">{{ $latestPrice['label'] }}</span>
+                                        </div>
+                                        <span class="price-bar-value fw-bold text-nowrap">
+                                            {{ \Illuminate\Support\Number::format(intdiv($latestPrice['price'], 10), locale: 'fa') }}
+                                            <span class="price-bar-unit small fw-normal">تومان</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
 
                 <section class="py-2" aria-labelledby="price-chart-title">
                     <h2 id="price-chart-title" class="h6 text-secondary mb-2">نمودار قیمت طلای ۱۸ عیار</h2>
