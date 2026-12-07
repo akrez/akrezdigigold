@@ -68,7 +68,7 @@ class ScrapAnalyzeService extends Service
 
         $result = [];
         foreach ($variants as $variant) {
-            $key = $variant->carat . '::' . $variant->category . '::' . $variant->source;
+            $key = $variant->carat.'::'.$variant->category.'::'.$variant->source;
             if (empty($result[$key])) {
                 $result[$key] = ['source' => $variant->source,  'category' => $variant->category,  'carat' => $variant->carat,  'variants' => []];
             }
