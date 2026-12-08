@@ -383,7 +383,7 @@
                 item.append(nameWrap, price);
 
                 const column = document.createElement('div');
-                column.className = 'col-12 col-md-4 col-lg-3';
+                column.className = 'col-12 col-md-4';
                 column.appendChild(item);
 
                 item.addEventListener('click', () => {
