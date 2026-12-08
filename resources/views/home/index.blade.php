@@ -110,7 +110,7 @@
                     <h2 id="price-chart-title" class="h6 text-secondary mb-2">نمودار قیمت طلای ۱۸ عیار</h2>
 
                     @if ($chartSeries->isNotEmpty())
-                        <div class="chart-legend d-flex flex-wrap gap-2 mb-3"
+                        <div class="row g-2 mb-3"
                             id="chart-legend" aria-label="راهنمای نمودار"></div>
                         <div class="position-relative" style="height: clamp(210px, 31.5vh, 255px);">
                             <canvas id="price-chart" role="img"
@@ -253,12 +253,14 @@
 
             const datasets = series.map((item, index) => {
                 const priceMap = {};
+                const rawPriceMap = {};
                 const meta = sourceMeta[item.source] || {};
 
                 (item.prices || []).forEach((price) => {
                     const time = (price.created_at || '').slice(11, 16);
                     if (time) {
                         priceMap[time] = price.price / 1000;
+                        rawPriceMap[time] = price.price;
                     }
                 });
 
@@ -266,9 +268,11 @@
                 const data = labels.map((time) => (time in priceMap ? priceMap[time] : null));
 
                 let latest = null;
+                let latestPrice = null;
                 for (let i = data.length - 1; i >= 0; i--) {
                     if (data[i] !== null && data[i] !== undefined) {
                         latest = data[i];
+                        latestPrice = rawPriceMap[labels[i]];
                         break;
                     }
                 }
@@ -278,6 +282,7 @@
                     label: meta.trans || item.source,
                     data,
                     latest,
+                    latestPrice,
                     baseColor: color,
                     borderColor: color,
                     backgroundColor: color + '22',
@@ -345,6 +350,9 @@
                 item.style.setProperty('--source-color', dataset.baseColor);
                 item.setAttribute('aria-pressed', 'true');
 
+                const nameWrap = document.createElement('span');
+                nameWrap.className = 'chart-legend-name-wrap';
+
                 if (meta.favicon) {
                     const favicon = document.createElement('img');
                     favicon.src = meta.favicon;
@@ -354,16 +362,17 @@
                     favicon.addEventListener('error', () => {
                         favicon.style.display = 'none';
                     });
-                    item.appendChild(favicon);
+                    nameWrap.appendChild(favicon);
                 }
 
                 const name = document.createElement('span');
                 name.className = 'chart-legend-name';
                 name.textContent = dataset.label;
+                nameWrap.appendChild(name);
 
                 const price = document.createElement('span');
                 price.className = 'chart-legend-price';
-                price.textContent = formatPrice(dataset.latest);
+                price.textContent = formatPrice(dataset.latestPrice ?? dataset.latest);
 
                 const unit = document.createElement('span');
                 unit.className = 'chart-legend-unit';
@@ -371,7 +380,11 @@
                 price.appendChild(document.createTextNode(' '));
                 price.appendChild(unit);
 
-                item.append(name, price);
+                item.append(nameWrap, price);
+
+                const column = document.createElement('div');
+                column.className = 'col-12 col-md-4 col-lg-3';
+                column.appendChild(item);
 
                 item.addEventListener('click', () => {
                     if (!chart) {
@@ -407,7 +420,7 @@
                 });
                 item.addEventListener('blur', () => resetHighlight(chart));
 
-                legendContainer.appendChild(item);
+                legendContainer.appendChild(column);
             });
         };
 
