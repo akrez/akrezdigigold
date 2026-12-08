@@ -130,7 +130,6 @@
 .chart-legend-price {
     color: #212529;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
 }
 
 .chart-legend-unit {
