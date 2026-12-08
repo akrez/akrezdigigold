@@ -91,6 +91,8 @@
 
 @section('content')
 
+    <div class="yn-bnr" id="ynpos-21948"></div>
+
     <div class="container-fluid">
         <div class="row">
 
@@ -108,7 +110,6 @@
 
                 <div class="row">
                     <div class="col-12">
-                        <div id="pos-article-display-124655"></div>
                     </div>
                 </div>
 
