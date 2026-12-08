@@ -9,27 +9,6 @@
     $sourceMeta = collect($sources)->keyBy('name');
     $chartSeries = collect($charts)->where('carat', 'CARAT_18')->values();
 
-    $latestPrices = $chartSeries
-        ->map(function (array $series) use ($sourceMeta): ?array {
-            $lastPrice = collect($series['prices'] ?? [])->last();
-            if (empty($lastPrice['price'])) {
-                return null;
-            }
-
-            $meta = $sourceMeta[$series['source']] ?? [];
-
-            return [
-                'source' => $series['source'],
-                'label' => $meta['trans'] ?? $series['source'],
-                'favicon' => $meta['favicon'] ?? null,
-                'color' => $meta['color'] ?? '#6c757d',
-                'price' => (int) $lastPrice['price'] * 10,
-            ];
-        })
-        ->filter()
-        ->sortByDesc('price')
-        ->values();
-
     $categoryLabel = function (string $category): string {
         $key = 'categories.' . $category;
 
@@ -127,41 +106,16 @@
                     </p>
                 </header>
 
-                @if ($latestPrices->isNotEmpty())
-                    <section class="price-bar py-2" aria-label="آخرین قیمت طلا">
-                        <div class="row g-2">
-                            @foreach ($latestPrices as $latestPrice)
-                                <div class="col-12 col-md-4 col-lg-3">
-                                    <div class="price-bar-card h-100 d-flex align-items-center justify-content-between gap-2 rounded border bg-white px-2 py-2"
-                                        style="--source-color: {{ $latestPrice['color'] }};">
-                                        <div class="d-flex align-items-center gap-2 price-bar-name">
-                                            @if ($latestPrice['favicon'])
-                                                <img src="{{ $latestPrice['favicon'] }}" class="price-bar-favicon"
-                                                    alt="{{ $latestPrice['label'] }}" loading="lazy">
-                                            @endif
-                                            <span class="fw-semibold small text-truncate">{{ $latestPrice['label'] }}</span>
-                                        </div>
-                                        <span class="price-bar-value fw-bold text-nowrap">
-                                            {{ \Illuminate\Support\Number::format(intdiv($latestPrice['price'], 10), locale: 'fa') }}
-                                            <span class="price-bar-unit small fw-normal">تومان</span>
-                                        </span>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    </section>
-                @endif
-
                 <section class="py-2" aria-labelledby="price-chart-title">
                     <h2 id="price-chart-title" class="h6 text-secondary mb-2">نمودار قیمت طلای ۱۸ عیار</h2>
 
                     @if ($chartSeries->isNotEmpty())
+                        <div class="chart-legend d-flex flex-wrap gap-2 mb-3"
+                            id="chart-legend" aria-label="راهنمای نمودار"></div>
                         <div class="position-relative" style="height: clamp(210px, 31.5vh, 255px);">
                             <canvas id="price-chart" role="img"
                                 aria-label="نمودار قیمت طلای ۱۸ عیار از منابع مختلف"></canvas>
                         </div>
-                        <div class="chart-legend d-flex flex-wrap justify-content-center gap-2 mt-2"
-                            id="chart-legend" aria-label="راهنمای نمودار"></div>
                     @else
                         <div class="alert alert-light border mb-0">داده‌ای برای نمودار موجود نیست.</div>
                     @endif
@@ -383,14 +337,25 @@
                 .sort((a, b) => b.dataset.latest - a.dataset.latest);
 
             entries.forEach(({ dataset, index }) => {
+                const meta = sourceMeta[dataset.source] || {};
+
                 const item = document.createElement('button');
                 item.type = 'button';
                 item.className = 'chart-legend-item';
-                item.style.setProperty('--legend-color', dataset.baseColor);
+                item.style.setProperty('--source-color', dataset.baseColor);
                 item.setAttribute('aria-pressed', 'true');
 
-                const swatch = document.createElement('span');
-                swatch.className = 'chart-legend-swatch';
+                if (meta.favicon) {
+                    const favicon = document.createElement('img');
+                    favicon.src = meta.favicon;
+                    favicon.alt = dataset.label;
+                    favicon.className = 'chart-legend-favicon';
+                    favicon.loading = 'lazy';
+                    favicon.addEventListener('error', () => {
+                        favicon.style.display = 'none';
+                    });
+                    item.appendChild(favicon);
+                }
 
                 const name = document.createElement('span');
                 name.className = 'chart-legend-name';
@@ -400,7 +365,13 @@
                 price.className = 'chart-legend-price';
                 price.textContent = formatPrice(dataset.latest);
 
-                item.append(swatch, name, price);
+                const unit = document.createElement('span');
+                unit.className = 'chart-legend-unit';
+                unit.textContent = 'تومان';
+                price.appendChild(document.createTextNode(' '));
+                price.appendChild(unit);
+
+                item.append(name, price);
 
                 item.addEventListener('click', () => {
                     if (!chart) {

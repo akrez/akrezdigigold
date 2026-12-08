@@ -79,14 +79,15 @@
 .chart-legend-item {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.3rem 0.65rem;
+    gap: 0.5rem;
+    padding: 0.45rem 0.85rem;
     border: 1px solid rgba(0, 0, 0, 0.08);
-    border-radius: 999px;
+    border-inline-start: 3px solid var(--source-color, var(--bs-primary));
+    border-radius: 0.5rem;
     background-color: #fff;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     font-family: inherit;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     line-height: 1.2;
     direction: rtl;
     cursor: pointer;
@@ -97,39 +98,11 @@
     opacity: 0.45;
 }
 
-.chart-legend-item.is-hidden .chart-legend-swatch {
+.chart-legend-item.is-hidden .chart-legend-favicon {
     filter: grayscale(1);
 }
 
-.chart-legend-swatch {
-    width: 18px;
-    height: 10px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--legend-color), transparent);
-    flex: 0 0 18px;
-}
-
-.chart-legend-name {
-    color: #495057;
-}
-
-.chart-legend-price {
-    color: var(--legend-color);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-
-.price-bar-card {
-    border-color: rgba(0, 0, 0, 0.08) !important;
-    border-inline-start: 3px solid var(--source-color, var(--bs-primary)) !important;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-}
-
-.price-bar-name {
-    min-width: 0;
-}
-
-.price-bar-favicon {
+.chart-legend-favicon {
     width: 22px;
     height: 22px;
     object-fit: contain;
@@ -139,11 +112,19 @@
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
-.price-bar-value {
+.chart-legend-name {
+    color: #495057;
+    font-weight: 600;
+}
+
+.chart-legend-price {
     color: #212529;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
 
-.price-bar-unit {
+.chart-legend-unit {
     color: #6c757d;
+    font-size: 0.75rem;
+    font-weight: 400;
 }
