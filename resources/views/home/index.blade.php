@@ -106,6 +106,12 @@
                     </p>
                 </header>
 
+                <div class="row">
+                    <div class="col-12">
+                        <div id="pos-article-display-124655"></div>
+                    </div>
+                </div>
+
                 <section class="py-2" aria-labelledby="price-chart-title">
                     <h2 id="price-chart-title" class="h6 text-secondary mb-2">نمودار قیمت طلای ۱۸ عیار</h2>
 
