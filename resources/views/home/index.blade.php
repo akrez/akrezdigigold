@@ -375,7 +375,7 @@
                 price.textContent = formatPrice(dataset.latestPrice ?? dataset.latest);
 
                 const unit = document.createElement('span');
-                unit.className = 'chart-legend-unit d-none d-md-block';
+                unit.className = 'chart-legend-unit d-none d-md-inline';
                 unit.textContent = 'تومان';
                 price.appendChild(document.createTextNode(' '));
                 price.appendChild(unit);
