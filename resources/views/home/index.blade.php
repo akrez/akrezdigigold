@@ -172,8 +172,6 @@
 
 @section('content')
 
-    <div class="yn-bnr" id="ynpos-21948"></div>
-
     <div class="container-fluid">
         <div class="row">
 
@@ -182,6 +180,8 @@
             </aside>
 
             <main class="col-12 col-xl-8 order-3 order-xl-2 storefront">
+                <div class="yn-bnr" id="ynpos-21948"></div>
+
                 <header class="masthead">
                     <a class="masthead-brand" href="{{ url('/') }}">
                         <img src="/favicon/favicon-32x32.png" alt="" width="28" height="28">

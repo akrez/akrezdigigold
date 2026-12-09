@@ -826,3 +826,11 @@ body {
         transition: none !important;
     }
 }
+
+.yn-bnr > div > iframe {
+    width: 100% !important;
+}
+
+.storefront > .yn-bnr {
+    padding-block-start: 0.75rem;
+}
