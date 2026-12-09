@@ -137,3 +137,7 @@
     font-size: 0.75rem;
     font-weight: 400;
 }
+
+.yn-bnr > div > iframe {
+    width: 100% !important;
+}
