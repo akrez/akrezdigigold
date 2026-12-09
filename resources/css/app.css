@@ -140,11 +140,6 @@ body {
     text-decoration: none;
 }
 
-.masthead-brand img {
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px var(--line);
-}
-
 .masthead-tools {
     display: flex;
     align-items: center;
