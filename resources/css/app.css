@@ -327,10 +327,9 @@ body {
 .board-title {
     margin: 0 0 0.35rem;
     color: var(--text);
-    font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+    font-size: clamp(1.00rem, 2.6vw, 1.3rem);
     font-weight: 800;
     line-height: 1.6;
-    text-wrap: balance;
 }
 
 .board-sub {
@@ -355,7 +354,7 @@ body {
 
 .lead-number {
     color: var(--text);
-    font-size: clamp(2.6rem, 10vw, 4.4rem);
+    font-size: clamp(2.2rem, 10vw, 4.4rem);
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.01em;
@@ -488,7 +487,7 @@ body {
 .row-price {
     min-width: 7.5ch;
     color: var(--text);
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 800;
     text-align: end;
     font-variant-numeric: tabular-nums;
