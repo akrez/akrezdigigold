@@ -324,7 +324,9 @@
                             @endforeach
                         </div>
 
-                        <p class="shelf-note">قیمت‌ها به تومان‌اند؛ عدد درشت قیمت هر گرم است.</p>
+                        <p class="shelf-note">
+                        قیمت‌ها به تومان است.
+                        </p>
 
                         @foreach ($groups as $group)
                             @php $key = $groupKey($group); @endphp
