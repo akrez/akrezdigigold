@@ -55,6 +55,30 @@
 
 @stack('head')
 
+{{-- Apply the saved mode and accent before first paint so the page never flashes the defaults. --}}
+<script>
+    (function () {
+        var mode = null;
+        var accent = null;
+        try {
+            mode = localStorage.getItem('theme');
+            accent = localStorage.getItem('accent');
+        } catch (e) {}
+        if (['light', 'dark', 'auto'].indexOf(mode) === -1) {
+            mode = 'auto';
+        }
+        if (['gold', 'turquoise', 'ruby', 'emerald', 'lapis'].indexOf(accent) === -1) {
+            accent = 'gold';
+        }
+        var root = document.documentElement;
+        root.dataset.themeMode = mode;
+        root.dataset.accent = accent;
+        root.dataset.theme = mode === 'auto'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : mode;
+    })();
+</script>
+
 @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 @endif

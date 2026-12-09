@@ -6,25 +6,106 @@
 
 @php
     $groups = $cheapest_variants ?? [];
-    $sourceMeta = collect($sources)->keyBy('name');
     $chartSeries = collect($charts)->where('carat', 'CARAT_18')->values();
 
+    $toPersianDigits = fn ($value): string => strtr((string) $value, [
+        '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴',
+        '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹',
+        ',' => '٬', '.' => '٫',
+    ]);
+    $formatToman = fn (int $amount): string => $toPersianDigits(number_format($amount));
+
+    // Dark brand colors (TGJU black, TechnoGold navy) vanish on the velvet ground, so lift them toward white.
+    $legibleColor = function (string $hex): string {
+        $hex = ltrim($hex, '#');
+        [$red, $green, $blue] = array_map('hexdec', str_split($hex, 2));
+        $luminance = (0.2126 * $red + 0.7152 * $green + 0.0722 * $blue) / 255;
+        if ($luminance >= 0.3) {
+            return '#'.$hex;
+        }
+
+        $lift = fn (int $channel): int => (int) round($channel + (255 - $channel) * 0.55);
+
+        return sprintf('#%02X%02X%02X', $lift($red), $lift($green), $lift($blue));
+    };
+
+    $sourceMeta = collect($sources)
+        ->map(fn (array $source): array => [...$source, 'color' => $legibleColor($source['color'])])
+        ->keyBy('name');
+
     $categoryLabel = function (string $category): string {
-        $key = 'categories.' . $category;
+        $key = 'categories.'.$category;
 
         return \Illuminate\Support\Facades\Lang::has($key) ? __($key) : $category;
     };
 
-    $groupKey = function (array $group): string {
-        return implode('_', [$group['source'], $group['category'], $group['carat']]);
-    };
+    $groupKey = fn (array $group): string => implode('_', [$group['source'], $group['category'], $group['carat']]);
+    $productTypeKey = fn (array $group): string => implode('_', [$group['category'], $group['carat']]);
 
+    // Board: the latest 18k per-gram price of each source, cheapest first.
+    $boardRows = $chartSeries
+        ->map(function (array $series) use ($sourceMeta): ?array {
+            $latest = collect($series['prices'] ?? [])->filter(fn ($price) => ! empty($price['price']))->last();
+            if (! $latest) {
+                return null;
+            }
+            $meta = $sourceMeta[$series['source']] ?? [];
+
+            return [
+                'source' => $series['source'],
+                'label' => $meta['trans'] ?? $series['source'],
+                'favicon' => $meta['favicon'] ?? null,
+                'color' => $meta['color'] ?? '#CDBFA9',
+                'price' => (int) $latest['price'],
+                'time' => $latest['created_at'] ?? null,
+            ];
+        })
+        ->filter()
+        ->sortBy('price')
+        ->values();
+    $cheapestRow = $boardRows->first();
+    $lastUpdate = $boardRows->pluck('time')->filter()->max();
+    $lastUpdateLabel = $lastUpdate ? $toPersianDigits(substr($lastUpdate, 11, 5)) : null;
+
+    // Product filters: product type (category + carat) first, then the stores selling it, cheapest first.
     $defaultGroupIndex = collect($groups)->search(
         fn (array $group): bool => $group['source'] === 'DIGIKALA'
             && $group['category'] === 'parsian-gold-coin'
             && $group['carat'] === 'CARAT_18',
     );
     $defaultGroupIndex = $defaultGroupIndex === false ? 0 : $defaultGroupIndex;
+    $defaultGroupKey = isset($groups[$defaultGroupIndex]) ? $groupKey($groups[$defaultGroupIndex]) : null;
+    $defaultTypeKey = isset($groups[$defaultGroupIndex]) ? $productTypeKey($groups[$defaultGroupIndex]) : null;
+
+    $productTypes = [];
+    foreach ($groups as $group) {
+        $key = $groupKey($group);
+        $typeKey = $productTypeKey($group);
+        $meta = $sourceMeta[$group['source']] ?? [];
+
+        $perGramPrices = collect($group['variants'])
+            ->map(fn (array $variant): int => (int) ($variant['ppgr'] ?? 0))
+            ->filter(fn (int $value): bool => $value > 0);
+
+        $productTypes[$typeKey] ??= [
+            'key' => $typeKey,
+            'label' => $categoryLabel($group['category']),
+            'carat' => \App\Enums\CaratEnum::fromString($group['carat'])?->trans() ?? $group['carat'],
+            'stores' => [],
+        ];
+        $productTypes[$typeKey]['stores'][] = [
+            'groupKey' => $key,
+            'source' => $group['source'],
+            'label' => $meta['trans'] ?? $group['source'],
+            'favicon' => $meta['favicon'] ?? null,
+            'color' => $meta['color'] ?? '#CDBFA9',
+            'minPerGram' => $perGramPrices->min(),
+        ];
+    }
+    foreach ($productTypes as &$productType) {
+        usort($productType['stores'], fn (array $a, array $b): int => ($a['minPerGram'] ?? PHP_INT_MAX) <=> ($b['minPerGram'] ?? PHP_INT_MAX));
+    }
+    unset($productType);
 
     $itemListElements = [];
     $seenUrls = [];
@@ -100,118 +181,213 @@
                 <div class="ad-slot" data-ad-slot="side-1"></div>
             </aside>
 
-            <main class="col-12 col-xl-8 order-3 order-xl-2">
-                <header class="pt-3 pb-2">
-                    <h1 class="h4 mb-2">قیمت لحظه‌ای طلای ۱۸ عیار و ارزان‌ترین محصولات</h1>
-                    <p class="text-secondary small mb-0">
-                        مقایسه قیمت طلا از فروشگاه‌های معتبر و مشاهده ارزان‌ترین محصولات بر اساس قیمت هر گرم.
-                    </p>
+            <main class="col-12 col-xl-8 order-3 order-xl-2 storefront">
+                <header class="masthead">
+                    <a class="masthead-brand" href="{{ url('/') }}">
+                        <img src="/favicon/favicon-32x32.png" alt="" width="28" height="28">
+                        <span>اکرز دیجی گلد</span>
+                    </a>
+                    <div class="masthead-tools">
+                        @if ($lastUpdateLabel)
+                            <p class="masthead-fresh">
+                                <span class="fresh-dot" aria-hidden="true"></span>
+                                به‌روزرسانی ساعت <time datetime="{{ $lastUpdate }}">{{ $lastUpdateLabel }}</time>
+                            </p>
+                        @endif
+                        <div class="appearance">
+                            <button type="button" class="appearance-button" id="appearance-button"
+                                aria-label="ظاهر صفحه" title="ظاهر صفحه" aria-expanded="false"
+                                aria-controls="appearance-panel">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3Z" />
+                                    <circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none" />
+                                    <circle cx="10.5" cy="7" r="1.2" fill="currentColor" stroke="none" />
+                                    <circle cx="15.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
+                                </svg>
+                            </button>
+                            <div class="appearance-panel" id="appearance-panel" hidden>
+                                <fieldset class="appearance-group">
+                                    <legend>حالت</legend>
+                                    <div class="mode-options">
+                                        @foreach (['light' => 'روشن', 'dark' => 'تیره', 'auto' => 'خودکار'] as $mode => $modeLabel)
+                                            <label class="mode-option">
+                                                <input class="visually-hidden" type="radio" name="theme-mode"
+                                                    value="{{ $mode }}">
+                                                {{ $modeLabel }}
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </fieldset>
+                                <fieldset class="appearance-group">
+                                    <legend>رنگ اصلی</legend>
+                                    <div class="accent-options">
+                                        @foreach (['gold' => ['طلایی', '#c9a227'], 'turquoise' => ['فیروزه‌ای', '#16a09e'], 'ruby' => ['یاقوتی', '#c42847'], 'emerald' => ['زمردی', '#1f915a'], 'lapis' => ['لاجوردی', '#2f54c4']] as $accent => [$accentLabel, $swatch])
+                                            <label class="accent-option" style="--swatch: {{ $swatch }};">
+                                                <input class="visually-hidden" type="radio" name="theme-accent"
+                                                    value="{{ $accent }}">
+                                                <span class="accent-swatch" aria-hidden="true"></span>
+                                                {{ $accentLabel }}
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </div>
+                    </div>
                 </header>
 
-                <div class="row">
-                    <div class="col-12">
+                <section class="board" aria-labelledby="board-title">
+                    <div class="board-head">
+                        <h1 id="board-title" class="board-title">قیمت لحظه‌ای طلای ۱۸ عیار و ارزان‌ترین محصولات</h1>
+                        <p class="board-sub">قیمت هر گرم طلای ۱۸ عیار در فروشگاه‌های آنلاین، کنار هم.</p>
                     </div>
-                </div>
 
-                <section class="py-2" aria-labelledby="price-chart-title">
-                    <h2 id="price-chart-title" class="h6 text-secondary mb-2">نمودار قیمت طلای ۱۸ عیار</h2>
-
-                    @if ($chartSeries->isNotEmpty())
-                        <div class="row g-2 mb-3"
-                            id="chart-legend" aria-label="راهنمای نمودار"></div>
-                        <div class="position-relative" style="height: clamp(210px, 31.5vh, 255px);">
-                            <canvas id="price-chart" role="img"
-                                aria-label="نمودار قیمت طلای ۱۸ عیار از منابع مختلف"></canvas>
+                    @if ($cheapestRow)
+                        <div class="board-lead">
+                            <p class="lead-figure">
+                                <span class="lead-number">{{ $formatToman($cheapestRow['price']) }}</span>
+                                <span class="lead-unit">تومان</span>
+                            </p>
+                            <p class="lead-caption">
+                                ارزان‌ترین هر گرم ۱۸ عیار در
+                                <span class="lead-source">
+                                    @if ($cheapestRow['favicon'])
+                                        <img src="{{ $cheapestRow['favicon'] }}" alt="" width="20" height="20"
+                                            loading="lazy" onerror="this.remove()">
+                                    @endif
+                                    {{ $cheapestRow['label'] }}
+                                </span>
+                            </p>
                         </div>
+
+                        <ol class="board-rows" aria-label="قیمت هر گرم در هر فروشگاه">
+                            @foreach ($boardRows as $row)
+                                <li>
+                                    <button type="button" class="board-row {{ $loop->first ? 'is-cheapest' : '' }}"
+                                        style="--source-color: {{ $row['color'] }}; --row-index: {{ $loop->index }};"
+                                        data-source="{{ $row['source'] }}" aria-pressed="true"
+                                        aria-label="{{ $row['label'] }}، {{ $formatToman($row['price']) }} تومان؛ نمایش خط در نمودار">
+                                        <span class="row-swatch" aria-hidden="true"></span>
+                                        <span class="row-store">
+                                            @if ($row['favicon'])
+                                                <img class="row-favicon" src="{{ $row['favicon'] }}" alt="" width="22"
+                                                    height="22" loading="lazy" onerror="this.remove()">
+                                            @endif
+                                            <span class="row-name">{{ $row['label'] }}</span>
+                                        </span>
+                                        <span class="row-leader" aria-hidden="true"></span>
+                                        @if ($loop->first)
+                                            <span class="row-delta row-delta-best">ارزان‌ترین</span>
+                                        @else
+                                            <span class="row-delta"><bdi dir="ltr">+{{ $formatToman($row['price'] - $cheapestRow['price']) }}</bdi></span>
+                                        @endif
+                                        <span class="row-price">{{ $formatToman($row['price']) }}</span>
+                                    </button>
+                                </li>
+                            @endforeach
+                        </ol>
+
+                        <figure class="board-chart">
+                            <figcaption class="chart-caption">
+                                <span class="chart-title">روند قیمت امروز</span>
+                                <span class="chart-hint">برای پنهان یا نمایان کردن خط هر فروشگاه، روی ردیفش در تابلو بزنید.</span>
+                            </figcaption>
+                            <div class="chart-frame">
+                                <canvas id="price-chart" role="img"
+                                    aria-label="نمودار قیمت هر گرم طلای ۱۸ عیار در فروشگاه‌های مختلف"></canvas>
+                            </div>
+                        </figure>
                     @else
-                        <div class="alert alert-light border mb-0">داده‌ای برای نمودار موجود نیست.</div>
+                        <p class="board-empty">قیمت امروز هنوز از فروشگاه‌ها خوانده نشده است. چند دقیقه دیگر دوباره سر بزنید.</p>
                     @endif
                 </section>
 
-                <section class="py-2" aria-labelledby="products-title">
-                    <h2 id="products-title" class="h6 text-secondary mb-2">ارزان‌ترین محصولات طلا</h2>
+                <section class="shelf" aria-labelledby="products-title">
+                    <h2 id="products-title" class="shelf-title">ارزان‌ترین محصولات طلا</h2>
 
                     @if (count($groups))
-                        <div class="row">
-                            <div class="col-12">
-                                <ul class="nav nav-pills flex-wrap justify-content-center gap-2 p-0" id="product-tabs">
-                                    @foreach ($groups as $groupIndex => $group)
-                                        @php
-                                            $key = $groupKey($group);
-                                            $meta = $sourceMeta[$group['source']] ?? null;
-                                            $sourceLabel = $meta['trans'] ?? $group['source'];
-                                            $sourceFavicon = $meta['favicon'] ?? null;
-                                            $sourceColor = $meta['color'] ?? '#6c757d';
-                                            $caratLabel = \App\Enums\CaratEnum::fromString($group['carat'])?->trans() ?? $group['carat'];
-                                            $categoryLabelText = $categoryLabel($group['category']);
-                                        @endphp
-                                        <li class="nav-item">
-                                            <button type="button"
-                                                class="nav-link source-tab border rounded px-3 py-2 d-flex align-items-center gap-3 {{ $groupIndex === $defaultGroupIndex ? 'active' : '' }}"
-                                                style="--source-color: {{ $sourceColor }};"
-                                                data-tab-target="{{ $key }}"
-                                                aria-pressed="{{ $groupIndex === $defaultGroupIndex ? 'true' : 'false' }}">
-                                                @if ($sourceFavicon)
-                                                    <img src="{{ $sourceFavicon }}"
-                                                        class="source-favicon rounded border border-white"
-                                                        alt="{{ $sourceLabel }}" loading="lazy"
-                                                        onerror="this.style.display='none'">
-                                                @endif
-                                                <span class="d-flex flex-column text-start lh-sm text-center small">
-                                                    <span class="fw-semibold">{{ $categoryLabelText }}</span>
-                                                    <span class="fw-semibold tab-meta">{{ $caratLabel }} - <span class="small">{{ $sourceLabel }}</span></span>
-                                                </span>
-                                            </button>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="table-responsive">
-                                    <table class="table table-bordered table-sm align-middle mt-2">
-                                        <thead class="bg-200 text-900">
-                                            <tr class="table-dark">
-                                                <th></th>
-                                                <th>قیمت هر گرم</th>
-                                                <th>وزن</th>
-                                                <th>قیمت</th>
-                                            </tr>
-                                        </thead>
-                                        @foreach ($groups as $groupIndex => $group)
-                                            @php $key = $groupKey($group); @endphp
-                                            @foreach ($group['variants'] as $variantIndex => $variant)
-                                                <tbody class="variant-group {{ $variantIndex % 2 === 1 ? 'table-secondary' : '' }} {{ $groupIndex === $defaultGroupIndex ? '' : 'd-none' }}"
-                                                    data-group="{{ $key }}">
-                                                    <tr>
-                                                        <td rowspan="2" class="text-center p-0">
-                                                            @if (!empty($variant['img']))
-                                                                <img src="{{ $variant['img'] }}" class="max-50px"
-                                                                    alt="{{ $variant['ttl'] }}" loading="lazy">
-                                                            @endif
-                                                        </td>
-                                                        <td colspan="2">
-                                                            <a class="text-decoration-none" target="_blank" rel="noopener"
-                                                                href="{{ $variant['url'] }}">{{ $variant['ttl'] }}</a>
-                                                        </td>
-                                                        <td>{{ $variant['sel'] }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td class="font-monospace">{{ $variant['ppgf'] }}</td>
-                                                        <td class="font-monospace">{{ $variant['siz'] }}</td>
-                                                        <td class="font-monospace">{{ $variant['prcf'] }}</td>
-                                                    </tr>
-                                                </tbody>
-                                            @endforeach
-                                        @endforeach
-                                    </table>
-                                </div>
-                            </div>
+                        <div class="filter" role="group" aria-label="نوع محصول">
+                            @foreach ($productTypes as $type)
+                                <button type="button" class="filter-chip type-chip" data-type="{{ $type['key'] }}"
+                                    aria-pressed="{{ $type['key'] === $defaultTypeKey ? 'true' : 'false' }}">
+                                    {{ $type['label'] }}
+                                    <span class="chip-meta">{{ $type['carat'] }}</span>
+                                </button>
+                            @endforeach
                         </div>
+
+                        <div class="filter filter-stores" role="group" aria-label="فروشگاه">
+                            @foreach ($productTypes as $type)
+                                @foreach ($type['stores'] as $store)
+                                    <button type="button"
+                                        class="filter-chip store-chip {{ $loop->first && count($type['stores']) > 1 ? 'is-cheapest' : '' }}"
+                                        style="--source-color: {{ $store['color'] }};"
+                                        data-type="{{ $type['key'] }}" data-group="{{ $store['groupKey'] }}"
+                                        data-source="{{ $store['source'] }}"
+                                        aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}"
+                                        @if ($type['key'] !== $defaultTypeKey) hidden @endif>
+                                        @if ($store['favicon'])
+                                            <img src="{{ $store['favicon'] }}" alt="" width="18" height="18"
+                                                loading="lazy" onerror="this.remove()">
+                                        @endif
+                                        <span>{{ $store['label'] }}</span>
+                                        @if ($store['minPerGram'])
+                                            <span class="chip-meta">از {{ $formatToman(intdiv($store['minPerGram'], 10)) }}</span>
+                                        @endif
+                                    </button>
+                                @endforeach
+                            @endforeach
+                        </div>
+
+                        <p class="shelf-note">قیمت‌ها به تومان‌اند؛ عدد درشت قیمت هر گرم است.</p>
+
+                        @foreach ($groups as $group)
+                            @php $key = $groupKey($group); @endphp
+                            <ol class="products" data-group="{{ $key }}" @if ($key !== $defaultGroupKey) hidden @endif>
+                                @php
+                                    // Cheapest gram first; variants without a per-gram price sink to the end.
+                                    $sortedVariants = collect($group['variants'])
+                                        ->sortBy(fn (array $variant): int => (int) ($variant['ppgr'] ?? 0) ?: PHP_INT_MAX)
+                                        ->values();
+                                @endphp
+                                @foreach ($sortedVariants as $variant)
+                                    <li>
+                                        <a class="product {{ $loop->first && ! empty($variant['ppgr']) ? 'is-best' : '' }}"
+                                            href="{{ $variant['url'] }}" target="_blank" rel="noopener">
+                                            <span class="product-thumb {{ empty($variant['img']) ? 'is-empty' : '' }}">
+                                                @if (! empty($variant['img']))
+                                                    <img src="{{ $variant['img'] }}" alt="" width="64" height="64"
+                                                        loading="lazy">
+                                                @endif
+                                            </span>
+                                            <span class="product-body">
+                                                <span class="product-title">{{ $variant['ttl'] }}</span>
+                                                <span class="product-meta">
+                                                    <span>{{ $toPersianDigits($variant['siz']) }} گرم</span>
+                                                    @if (! empty($variant['sel']))
+                                                        <span>فروشنده: {{ $variant['sel'] }}</span>
+                                                    @endif
+                                                </span>
+                                            </span>
+                                            <span class="product-figures">
+                                                <span class="product-ppg">{{ $toPersianDigits($variant['ppgf']) }}<small> هر گرم</small></span>
+                                                <span class="product-total">قیمت کل {{ $toPersianDigits($variant['prcf']) }}</span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ol>
+                        @endforeach
                     @else
-                        <div class="alert alert-light border mt-2">در حال حاضر محصولی برای نمایش وجود ندارد.</div>
+                        <p class="board-empty">الان محصولی برای نمایش نیست. فهرست هر چند دقیقه از فروشگاه‌ها به‌روز می‌شود.</p>
                     @endif
                 </section>
+
+                <footer class="colophon">
+                    قیمت‌ها از سایت فروشگاه‌ها خوانده می‌شوند و ممکن است با قیمت لحظه خرید کمی فرق داشته باشند.
+                    خرید در سایت خود فروشگاه انجام می‌شود.
+                </footer>
             </main>
 
             <aside class="col-12 col-xl-2 order-2 order-xl-3" aria-label="تبلیغات">
@@ -232,21 +408,25 @@
 
         const faNumber = new Intl.NumberFormat('fa-IR');
         const formatPrice = (value) => faNumber.format(Math.round(value));
-
-        const palette = [
-            '#c9a227',
-            '#e76f51',
-            '#2a9d8f',
-            '#457b9d',
-            '#9b5de5',
-            '#f4a261',
-            '#e63946',
-            '#6a994e',
-        ];
+        const toPersianDigits = (text) => String(text).replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[digit]);
+        // Tokens are color-mix() expressions; paint one pixel to get a plain rgba() canvas can use.
+        const probe = document.createElement('span');
+        probe.hidden = true;
+        document.body.appendChild(probe);
+        const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        const token = (name) => {
+            probe.style.color = `var(${name})`;
+            pixel.clearRect(0, 0, 1, 1);
+            pixel.fillStyle = getComputedStyle(probe).color;
+            pixel.fillRect(0, 0, 1, 1);
+            const [red, green, blue, alpha] = pixel.getImageData(0, 0, 1, 1).data;
+            return `rgba(${red}, ${green}, ${blue}, ${(alpha / 255).toFixed(2)})`;
+        };
+        const fontFamily = '"Vazirmatn Variable", sans-serif';
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         const buildChartData = (series) => {
             const times = new Set();
-
             series.forEach((item) => {
                 (item.prices || []).forEach((price) => {
                     const time = (price.created_at || '').slice(11, 16);
@@ -255,44 +435,26 @@
                     }
                 });
             });
-
             const labels = Array.from(times).sort();
 
-            const datasets = series.map((item, index) => {
-                const priceMap = {};
-                const rawPriceMap = {};
-                const meta = sourceMeta[item.source] || {};
-
+            const datasets = series.map((item) => {
+                const priceByTime = {};
                 (item.prices || []).forEach((price) => {
                     const time = (price.created_at || '').slice(11, 16);
                     if (time) {
-                        priceMap[time] = price.price / 1000;
-                        rawPriceMap[time] = price.price;
+                        priceByTime[time] = price.price / 1000;
                     }
                 });
-
-                const color = meta.color || palette[index % palette.length];
-                const data = labels.map((time) => (time in priceMap ? priceMap[time] : null));
-
-                let latest = null;
-                let latestPrice = null;
-                for (let i = data.length - 1; i >= 0; i--) {
-                    if (data[i] !== null && data[i] !== undefined) {
-                        latest = data[i];
-                        latestPrice = rawPriceMap[labels[i]];
-                        break;
-                    }
-                }
+                const meta = sourceMeta[item.source] || {};
+                const color = meta.color || token('--text-2');
 
                 return {
                     source: item.source,
                     label: meta.trans || item.source,
-                    data,
-                    latest,
-                    latestPrice,
+                    data: labels.map((time) => (time in priceByTime ? priceByTime[time] : null)),
                     baseColor: color,
                     borderColor: color,
-                    backgroundColor: color + '22',
+                    backgroundColor: color,
                     borderWidth: 2,
                     pointRadius: 0,
                     pointHoverRadius: 4,
@@ -306,216 +468,218 @@
         };
 
         const canvas = document.getElementById('price-chart');
-        const legendContainer = document.getElementById('chart-legend');
-
-        const highlightDataset = (chart, activeIndex) => {
-            if (!chart) {
-                return;
-            }
-
-            chart.data.datasets.forEach((dataset, index) => {
-                const isActive = index === activeIndex;
-
-                dataset.borderWidth = isActive ? 4 : 1.5;
-                dataset.borderColor = isActive ? dataset.baseColor : dataset.baseColor + '33';
-            });
-
-            chart.update('none');
-        };
-
-        const resetHighlight = (chart) => {
-            if (!chart) {
-                return;
-            }
-
-            chart.data.datasets.forEach((dataset) => {
-                dataset.borderWidth = 2;
-                dataset.borderColor = dataset.baseColor;
-            });
-
-            chart.update('none');
-        };
-
-        const renderLegend = (datasets, chart) => {
-            if (!legendContainer) {
-                return;
-            }
-
-            legendContainer.innerHTML = '';
-
-            const entries = datasets
-                .map((dataset, index) => ({ dataset, index }))
-                .filter((entry) => entry.dataset.latest !== null)
-                .sort((a, b) => b.dataset.latest - a.dataset.latest);
-
-            entries.forEach(({ dataset, index }) => {
-                const meta = sourceMeta[dataset.source] || {};
-
-                const item = document.createElement('button');
-                item.type = 'button';
-                item.className = 'chart-legend-item';
-                item.style.setProperty('--source-color', dataset.baseColor);
-                item.setAttribute('aria-pressed', 'true');
-
-                const nameWrap = document.createElement('span');
-                nameWrap.className = 'chart-legend-name-wrap';
-
-                if (meta.favicon) {
-                    const favicon = document.createElement('img');
-                    favicon.src = meta.favicon;
-                    favicon.alt = dataset.label;
-                    favicon.className = 'chart-legend-favicon';
-                    favicon.loading = 'lazy';
-                    favicon.addEventListener('error', () => {
-                        favicon.style.display = 'none';
-                    });
-                    nameWrap.appendChild(favicon);
-                }
-
-                const name = document.createElement('span');
-                name.className = 'chart-legend-name';
-                name.textContent = dataset.label;
-                nameWrap.appendChild(name);
-
-                const price = document.createElement('span');
-                price.className = 'chart-legend-price';
-                price.textContent = formatPrice(dataset.latestPrice ?? dataset.latest);
-
-                const unit = document.createElement('span');
-                unit.className = 'chart-legend-unit d-none d-md-inline';
-                unit.textContent = 'تومان';
-                price.appendChild(document.createTextNode(' '));
-                price.appendChild(unit);
-
-                item.append(nameWrap, price);
-
-                const column = document.createElement('div');
-                column.className = 'col-6 col-md-4';
-                column.appendChild(item);
-
-                item.addEventListener('click', () => {
-                    if (!chart) {
-                        return;
-                    }
-
-                    const meta = chart.getDatasetMeta(index);
-                    const isVisible = !meta.hidden;
-
-                    chart.setDatasetVisibility(index, !isVisible);
-                    chart.update();
-
-                    item.classList.toggle('is-hidden', isVisible);
-                    item.setAttribute('aria-pressed', isVisible ? 'false' : 'true');
-                    resetHighlight(chart);
-                });
-
-                item.addEventListener('mouseenter', () => {
-                    if (!chart || chart.getDatasetMeta(index).hidden) {
-                        return;
-                    }
-
-                    highlightDataset(chart, index);
-                });
-
-                item.addEventListener('mouseleave', () => resetHighlight(chart));
-                item.addEventListener('focus', () => {
-                    if (!chart || chart.getDatasetMeta(index).hidden) {
-                        return;
-                    }
-
-                    highlightDataset(chart, index);
-                });
-                item.addEventListener('blur', () => resetHighlight(chart));
-
-                legendContainer.appendChild(column);
-            });
-        };
+        let chart = null;
 
         if (canvas && chartSeries.length) {
-            const chartData = buildChartData(chartSeries);
-            let chart = null;
+            const tickColor = token('--text-3');
+            const gridColor = token('--line-faint');
 
-            if (chartData.datasets.length) {
-                chart = new window.Chart(canvas.getContext('2d'), {
-                    type: 'line',
-                    data: chartData,
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        layout: {
-                            padding: { top: 10, right: 8, bottom: 4, left: 8 },
-                        },
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                mode: 'index',
-                                intersect: false,
-                                rtl: true,
-                                bodyFont: {
-                                    family: '"Vazirmatn Variable", sans-serif',
-                                    size: 13,
-                                },
-                                titleFont: {
-                                    family: '"Vazirmatn Variable", sans-serif',
-                                    size: 13,
-                                },
-                                callbacks: {
-                                    label: (context) =>
-                                        `${context.dataset.label}: ${formatPrice(context.parsed.y)}`,
-                                },
-                            },
-                        },
-                        interaction: {
-                            mode: 'index',
-                            intersect: false,
-                        },
-                        scales: {
-                            x: {
-                                grid: { display: false },
-                                ticks: {
-                                    maxRotation: 0,
-                                    autoSkip: true,
-                                    maxTicksLimit: 6,
-                                    font: {
-                                        family: '"Vazirmatn Variable", sans-serif',
-                                        size: 13,
-                                    },
-                                },
-                            },
-                            y: {
-                                beginAtZero: false,
-                                grace: '10%',
-                                grid: { color: 'rgba(0, 0, 0, 0.06)' },
-                                ticks: {
-                                    font: {
-                                        family: '"Vazirmatn Variable", sans-serif',
-                                        size: 13,
-                                    },
-                                    callback: (value) => formatPrice(value),
-                                },
+            chart = new window.Chart(canvas.getContext('2d'), {
+                type: 'line',
+                data: buildChartData(chartSeries),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: reduceMotion ? false : { duration: 700, easing: 'easeOutExpo' },
+                    layout: { padding: { top: 8, right: 4, bottom: 0, left: 4 } },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            rtl: true,
+                            textDirection: 'rtl',
+                            backgroundColor: token('--surface-hover'),
+                            borderColor: token('--line'),
+                            borderWidth: 1,
+                            titleColor: token('--text'),
+                            bodyColor: token('--text-2'),
+                            padding: 10,
+                            boxPadding: 4,
+                            usePointStyle: true,
+                            titleFont: { family: fontFamily, size: 13, weight: '700' },
+                            bodyFont: { family: fontFamily, size: 13 },
+                            itemSort: (a, b) => a.parsed.y - b.parsed.y,
+                            callbacks: {
+                                title: (items) => `ساعت ${toPersianDigits(items[0].label)}`,
+                                label: (context) => `${context.dataset.label}: ${formatPrice(context.parsed.y * 1000)}`,
                             },
                         },
                     },
-                });
-            }
-
-            renderLegend(chartData.datasets, chart);
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            border: { color: gridColor },
+                            ticks: {
+                                color: tickColor,
+                                maxRotation: 0,
+                                autoSkip: true,
+                                maxTicksLimit: 6,
+                                font: { family: fontFamily, size: 12 },
+                                callback(value) {
+                                    return toPersianDigits(this.getLabelForValue(value));
+                                },
+                            },
+                        },
+                        y: {
+                            position: 'right',
+                            beginAtZero: false,
+                            grace: '8%',
+                            border: { display: false },
+                            grid: { color: gridColor },
+                            title: { display: true, text: 'هزار تومان', color: tickColor, font: { family: fontFamily, size: 11 } },
+                            ticks: {
+                                color: tickColor,
+                                maxTicksLimit: 5,
+                                font: { family: fontFamily, size: 12 },
+                                callback: (value) => formatPrice(value),
+                            },
+                        },
+                    },
+                },
+            });
         }
 
-        document.querySelectorAll('[data-tab-target]').forEach((button) => {
-            button.addEventListener('click', () => {
-                const target = button.dataset.tabTarget;
+        // Chart.js paints to canvas, so CSS theme tokens must be copied in by hand on every switch.
+        const applyChartTheme = () => {
+            if (!chart) {
+                return;
+            }
+            const tickColor = token('--text-3');
+            const gridColor = token('--line-faint');
+            const { tooltip } = chart.options.plugins;
+            tooltip.backgroundColor = token('--surface-raised');
+            tooltip.borderColor = token('--line');
+            tooltip.titleColor = token('--text');
+            tooltip.bodyColor = token('--text-2');
+            chart.options.scales.x.border.color = gridColor;
+            chart.options.scales.x.ticks.color = tickColor;
+            chart.options.scales.y.grid.color = gridColor;
+            chart.options.scales.y.ticks.color = tickColor;
+            chart.options.scales.y.title.color = tickColor;
+            chart.update('none');
+        };
+        const root = document.documentElement;
+        const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+        const appearanceButton = document.getElementById('appearance-button');
+        const appearancePanel = document.getElementById('appearance-panel');
+        const savePreference = (key, value) => {
+            try {
+                localStorage.setItem(key, value);
+            } catch (error) {
+                // Private mode can block storage; the choice still applies for this visit.
+            }
+        };
 
-                document.querySelectorAll('[data-tab-target]').forEach((item) => {
-                    const isActive = item === button;
-                    item.classList.toggle('active', isActive);
-                    item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-                });
+        const applyAppearance = () => {
+            const mode = root.dataset.themeMode;
+            root.dataset.theme = mode === 'auto' ? (systemDark.matches ? 'dark' : 'light') : mode;
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', token('--surface'));
+            applyChartTheme();
+        };
 
-                document.querySelectorAll('tbody[data-group]').forEach((tbody) => {
-                    tbody.classList.toggle('d-none', tbody.dataset.group !== target);
-                });
+        document.querySelectorAll('input[name="theme-mode"]').forEach((input) => {
+            input.checked = input.value === root.dataset.themeMode;
+            input.addEventListener('change', () => {
+                root.dataset.themeMode = input.value;
+                savePreference('theme', input.value);
+                applyAppearance();
             });
         });
+
+        document.querySelectorAll('input[name="theme-accent"]').forEach((input) => {
+            input.checked = input.value === root.dataset.accent;
+            input.addEventListener('change', () => {
+                root.dataset.accent = input.value;
+                savePreference('accent', input.value);
+                applyAppearance();
+            });
+        });
+
+        systemDark.addEventListener('change', () => root.dataset.themeMode === 'auto' && applyAppearance());
+        applyAppearance();
+
+        const setPanelOpen = (isOpen) => {
+            appearancePanel.hidden = !isOpen;
+            appearanceButton.setAttribute('aria-expanded', String(isOpen));
+            if (isOpen) {
+                appearancePanel.querySelector('input:checked')?.focus();
+            }
+        };
+        appearanceButton.addEventListener('click', () => setPanelOpen(appearancePanel.hidden));
+        document.addEventListener('click', (event) => {
+            if (!appearancePanel.hidden && !event.target.closest('.appearance')) {
+                setPanelOpen(false);
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !appearancePanel.hidden) {
+                setPanelOpen(false);
+                appearanceButton.focus();
+            }
+        });
+
+        const datasetIndexOf = (source) => (chart ? chart.data.datasets.findIndex((dataset) => dataset.source === source) : -1);
+
+        const emphasize = (activeIndex) => {
+            chart.data.datasets.forEach((dataset, index) => {
+                const isActive = activeIndex === null || index === activeIndex;
+                dataset.borderWidth = activeIndex !== null && isActive ? 3.5 : 2;
+                dataset.borderColor = isActive ? dataset.baseColor : `${dataset.baseColor}30`;
+            });
+            chart.update('none');
+        };
+
+        document.querySelectorAll('.board-row').forEach((row) => {
+            const index = datasetIndexOf(row.dataset.source);
+            if (index === -1) {
+                row.disabled = true;
+                return;
+            }
+
+            row.addEventListener('click', () => {
+                const isVisible = chart.isDatasetVisible(index);
+                chart.setDatasetVisibility(index, !isVisible);
+                row.setAttribute('aria-pressed', String(!isVisible));
+                emphasize(null);
+                chart.update();
+            });
+
+            const highlight = () => chart.isDatasetVisible(index) && emphasize(index);
+            row.addEventListener('mouseenter', highlight);
+            row.addEventListener('focus', highlight);
+            row.addEventListener('mouseleave', () => emphasize(null));
+            row.addEventListener('blur', () => emphasize(null));
+        });
+
+        const typeChips = document.querySelectorAll('.type-chip');
+        const storeChips = document.querySelectorAll('.store-chip');
+        const productLists = document.querySelectorAll('.products');
+
+        const showGroup = (groupKey) => {
+            storeChips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.group === groupKey)));
+            productLists.forEach((list) => {
+                list.hidden = list.dataset.group !== groupKey;
+            });
+        };
+
+        typeChips.forEach((chip) => {
+            chip.addEventListener('click', () => {
+                const type = chip.dataset.type;
+                const activeSource = document.querySelector('.store-chip[aria-pressed="true"]')?.dataset.source;
+                typeChips.forEach((item) => item.setAttribute('aria-pressed', String(item === chip)));
+
+                const visibleStores = [...storeChips].filter((storeChip) => {
+                    storeChip.hidden = storeChip.dataset.type !== type;
+                    return !storeChip.hidden;
+                });
+                // Stay on the same store when it sells this type too; otherwise the cheapest store.
+                const next = visibleStores.find((storeChip) => storeChip.dataset.source === activeSource) || visibleStores[0];
+                if (next) {
+                    showGroup(next.dataset.group);
+                }
+            });
+        });
+
+        storeChips.forEach((chip) => chip.addEventListener('click', () => showGroup(chip.dataset.group)));
     </script>
 @endsection
