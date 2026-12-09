@@ -181,20 +181,12 @@
 
             <main class="col-12 col-xl-8 order-3 order-xl-2 storefront">
                 <div class="top-bar">
-                    <div class="yn-bnr" id="ynpos-21948"></div>
-
                     <header class="masthead">
                         <a class="masthead-brand" href="{{ url('/') }}">
                             <img src="/favicon/favicon-32x32.png" alt="" width="28" height="28">
                             <span>اکرز دیجی گلد</span>
                         </a>
                         <div class="masthead-tools">
-                            @if ($lastUpdateLabel)
-                                <p class="masthead-fresh">
-                                    <span class="fresh-dot" aria-hidden="true"></span>
-                                    به‌روزرسانی ساعت <time datetime="{{ $lastUpdate }}">{{ $lastUpdateLabel }}</time>
-                                </p>
-                            @endif
                             <div class="appearance">
                                 <button type="button" class="appearance-button" id="appearance-button"
                                     aria-label="ظاهر صفحه" title="ظاهر صفحه" aria-expanded="false"
@@ -237,6 +229,10 @@
                             </div>
                         </div>
                     </header>
+                </div>
+
+                <div class="yn-bar">
+                    <div class="yn-bnr" id="ynpos-21948"></div>
                 </div>
 
                 <section class="board" aria-labelledby="board-title">
