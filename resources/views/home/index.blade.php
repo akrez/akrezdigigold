@@ -75,7 +75,6 @@
     );
     $defaultGroupIndex = $defaultGroupIndex === false ? 0 : $defaultGroupIndex;
     $defaultGroupKey = isset($groups[$defaultGroupIndex]) ? $groupKey($groups[$defaultGroupIndex]) : null;
-    $defaultTypeKey = isset($groups[$defaultGroupIndex]) ? $productTypeKey($groups[$defaultGroupIndex]) : null;
 
     $productTypes = [];
     foreach ($groups as $group) {
@@ -305,34 +304,21 @@
                     <h2 id="products-title" class="shelf-title">ارزان‌ترین محصولات طلا</h2>
 
                     @if (count($groups))
-                        <div class="filter" role="group" aria-label="نوع محصول">
-                            @foreach ($productTypes as $type)
-                                <button type="button" class="filter-chip type-chip" data-type="{{ $type['key'] }}"
-                                    aria-pressed="{{ $type['key'] === $defaultTypeKey ? 'true' : 'false' }}">
-                                    {{ $type['label'] }}
-                                    <span class="chip-meta">{{ $type['carat'] }}</span>
-                                </button>
-                            @endforeach
-                        </div>
-
-                        <div class="filter filter-stores" role="group" aria-label="فروشگاه">
+                        <div class="filter" role="group" aria-label="سورس، دسته‌بندی و عیار">
                             @foreach ($productTypes as $type)
                                 @foreach ($type['stores'] as $store)
-                                    <button type="button"
-                                        class="filter-chip store-chip {{ $loop->first && count($type['stores']) > 1 ? 'is-cheapest' : '' }}"
+                                    <button type="button" class="filter-chip group-chip"
                                         style="--source-color: {{ $store['color'] }};"
-                                        data-type="{{ $type['key'] }}" data-group="{{ $store['groupKey'] }}"
-                                        data-source="{{ $store['source'] }}"
-                                        aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}"
-                                        @if ($type['key'] !== $defaultTypeKey) hidden @endif>
+                                        data-group="{{ $store['groupKey'] }}" data-source="{{ $store['source'] }}"
+                                        aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}">
                                         @if ($store['favicon'])
-                                            <img src="{{ $store['favicon'] }}" alt="" width="18" height="18"
+                                            <img src="{{ $store['favicon'] }}" alt="" width="33" height="33"
                                                 loading="lazy" onerror="this.remove()">
                                         @endif
-                                        <span>{{ $store['label'] }}</span>
-                                        @if ($store['minPerGram'])
-                                            <span class="chip-meta">از {{ $formatToman(intdiv($store['minPerGram'], 10)) }}</span>
-                                        @endif
+                                        <span class="chip-body">
+                                            <span class="chip-category">{{ $type['label'] }}</span>
+                                            <span class="chip-meta">{{ $type['carat'] }} · {{ $store['label'] }}</span>
+                                        </span>
                                     </button>
                                 @endforeach
                             @endforeach
@@ -649,35 +635,16 @@
             row.addEventListener('blur', () => emphasize(null));
         });
 
-        const typeChips = document.querySelectorAll('.type-chip');
-        const storeChips = document.querySelectorAll('.store-chip');
+        const groupChips = document.querySelectorAll('.group-chip');
         const productLists = document.querySelectorAll('.products');
 
         const showGroup = (groupKey) => {
-            storeChips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.group === groupKey)));
+            groupChips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.group === groupKey)));
             productLists.forEach((list) => {
                 list.hidden = list.dataset.group !== groupKey;
             });
         };
 
-        typeChips.forEach((chip) => {
-            chip.addEventListener('click', () => {
-                const type = chip.dataset.type;
-                const activeSource = document.querySelector('.store-chip[aria-pressed="true"]')?.dataset.source;
-                typeChips.forEach((item) => item.setAttribute('aria-pressed', String(item === chip)));
-
-                const visibleStores = [...storeChips].filter((storeChip) => {
-                    storeChip.hidden = storeChip.dataset.type !== type;
-                    return !storeChip.hidden;
-                });
-                // Stay on the same store when it sells this type too; otherwise the cheapest store.
-                const next = visibleStores.find((storeChip) => storeChip.dataset.source === activeSource) || visibleStores[0];
-                if (next) {
-                    showGroup(next.dataset.group);
-                }
-            });
-        });
-
-        storeChips.forEach((chip) => chip.addEventListener('click', () => showGroup(chip.dataset.group)));
+        groupChips.forEach((chip) => chip.addEventListener('click', () => showGroup(chip.dataset.group)));
     </script>
 @endsection
