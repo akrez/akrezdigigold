@@ -369,8 +369,8 @@
                                                 </span>
                                             </span>
                                             <span class="product-figures">
-                                                <span class="product-ppg">{{ $toPersianDigits($variant['ppgf']) }}<small> هر گرم</small></span>
-                                                <span class="product-total">{{ $toPersianDigits($variant['prcf']) }} قیمت کل</span>
+                                                <span class="product-ppg"><small> هر گرم </small>{{ $toPersianDigits($variant['ppgf']) }}</span>
+                                                <span class="product-total"> قیمت کل {{ $toPersianDigits($variant['prcf']) }}</span>
                                             </span>
                                         </a>
                                     </li>
