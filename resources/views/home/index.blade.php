@@ -91,8 +91,6 @@
 
 @section('content')
 
-    <div class="yn-bnr" id="ynpos-21948"></div>
-
     <div class="container-fluid">
         <div class="row">
 
@@ -101,7 +99,14 @@
             </aside>
 
             <main class="col-12 col-xl-8 order-3 order-xl-2">
-                <header class="pt-3 pb-2">
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="yn-bnr" id="ynpos-21948"></div>
+                    </div>
+                </div>
+
+                <header class="py-2">
                     <h1 class="h4 mb-2">قیمت لحظه‌ای طلای ۱۸ عیار و ارزان‌ترین محصولات</h1>
                     <p class="text-secondary small mb-0">
                         مقایسه قیمت طلا از فروشگاه‌های معتبر و مشاهده ارزان‌ترین محصولات بر اساس قیمت هر گرم.
