@@ -180,62 +180,64 @@
             </aside>
 
             <main class="col-12 col-xl-8 order-3 order-xl-2 storefront">
-                <div class="yn-bnr" id="ynpos-21948"></div>
+                <div class="top-bar">
+                    <div class="yn-bnr" id="ynpos-21948"></div>
 
-                <header class="masthead">
-                    <a class="masthead-brand" href="{{ url('/') }}">
-                        <img src="/favicon/favicon-32x32.png" alt="" width="28" height="28">
-                        <span>اکرز دیجی گلد</span>
-                    </a>
-                    <div class="masthead-tools">
-                        @if ($lastUpdateLabel)
-                            <p class="masthead-fresh">
-                                <span class="fresh-dot" aria-hidden="true"></span>
-                                به‌روزرسانی ساعت <time datetime="{{ $lastUpdate }}">{{ $lastUpdateLabel }}</time>
-                            </p>
-                        @endif
-                        <div class="appearance">
-                            <button type="button" class="appearance-button" id="appearance-button"
-                                aria-label="ظاهر صفحه" title="ظاهر صفحه" aria-expanded="false"
-                                aria-controls="appearance-panel">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3Z" />
-                                    <circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none" />
-                                    <circle cx="10.5" cy="7" r="1.2" fill="currentColor" stroke="none" />
-                                    <circle cx="15.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
-                                </svg>
-                            </button>
-                            <div class="appearance-panel" id="appearance-panel" hidden>
-                                <fieldset class="appearance-group">
-                                    <legend>حالت</legend>
-                                    <div class="mode-options">
-                                        @foreach (['light' => 'روشن', 'dark' => 'تیره', 'auto' => 'خودکار'] as $mode => $modeLabel)
-                                            <label class="mode-option">
-                                                <input class="visually-hidden" type="radio" name="theme-mode"
-                                                    value="{{ $mode }}">
-                                                {{ $modeLabel }}
-                                            </label>
-                                        @endforeach
-                                    </div>
-                                </fieldset>
-                                <fieldset class="appearance-group">
-                                    <legend>رنگ اصلی</legend>
-                                    <div class="accent-options">
-                                        @foreach (['gold' => ['طلایی', '#c9a227'], 'turquoise' => ['فیروزه‌ای', '#16a09e'], 'ruby' => ['یاقوتی', '#c42847'], 'emerald' => ['زمردی', '#1f915a'], 'lapis' => ['لاجوردی', '#2f54c4']] as $accent => [$accentLabel, $swatch])
-                                            <label class="accent-option" style="--swatch: {{ $swatch }};">
-                                                <input class="visually-hidden" type="radio" name="theme-accent"
-                                                    value="{{ $accent }}">
-                                                <span class="accent-swatch" aria-hidden="true"></span>
-                                                {{ $accentLabel }}
-                                            </label>
-                                        @endforeach
-                                    </div>
-                                </fieldset>
+                    <header class="masthead">
+                        <a class="masthead-brand" href="{{ url('/') }}">
+                            <img src="/favicon/favicon-32x32.png" alt="" width="28" height="28">
+                            <span>اکرز دیجی گلد</span>
+                        </a>
+                        <div class="masthead-tools">
+                            @if ($lastUpdateLabel)
+                                <p class="masthead-fresh">
+                                    <span class="fresh-dot" aria-hidden="true"></span>
+                                    به‌روزرسانی ساعت <time datetime="{{ $lastUpdate }}">{{ $lastUpdateLabel }}</time>
+                                </p>
+                            @endif
+                            <div class="appearance">
+                                <button type="button" class="appearance-button" id="appearance-button"
+                                    aria-label="ظاهر صفحه" title="ظاهر صفحه" aria-expanded="false"
+                                    aria-controls="appearance-panel">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3Z" />
+                                        <circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none" />
+                                        <circle cx="10.5" cy="7" r="1.2" fill="currentColor" stroke="none" />
+                                        <circle cx="15.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
+                                    </svg>
+                                </button>
+                                <div class="appearance-panel" id="appearance-panel" hidden>
+                                    <fieldset class="appearance-group">
+                                        <legend>حالت</legend>
+                                        <div class="mode-options">
+                                            @foreach (['light' => 'روشن', 'dark' => 'تیره', 'auto' => 'خودکار'] as $mode => $modeLabel)
+                                                <label class="mode-option">
+                                                    <input class="visually-hidden" type="radio" name="theme-mode"
+                                                        value="{{ $mode }}">
+                                                    {{ $modeLabel }}
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="appearance-group">
+                                        <legend>رنگ اصلی</legend>
+                                        <div class="accent-options">
+                                            @foreach (['gold' => ['طلایی', '#c9a227'], 'turquoise' => ['فیروزه‌ای', '#16a09e'], 'ruby' => ['یاقوتی', '#c42847'], 'emerald' => ['زمردی', '#1f915a'], 'lapis' => ['لاجوردی', '#2f54c4']] as $accent => [$accentLabel, $swatch])
+                                                <label class="accent-option" style="--swatch: {{ $swatch }};">
+                                                    <input class="visually-hidden" type="radio" name="theme-accent"
+                                                        value="{{ $accent }}">
+                                                    <span class="accent-swatch" aria-hidden="true"></span>
+                                                    {{ $accentLabel }}
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </fieldset>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </header>
+                    </header>
+                </div>
 
                 <section class="board" aria-labelledby="board-title">
                     <div class="board-head">

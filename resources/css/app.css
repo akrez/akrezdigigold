@@ -118,7 +118,7 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding-block: 1.1rem 1rem;
+    padding-block: 0.6rem;
 }
 
 .masthead-brand {
@@ -831,16 +831,23 @@ body {
     width: 100% !important;
 }
 
-/* The ad stays pinned while the page scrolls under it; the surface fill hides content passing beneath. */
-.storefront > .yn-bnr {
+/* Ad and masthead stay pinned while the page scrolls under them; the surface fill hides content passing beneath. */
+.top-bar {
     position: sticky;
     inset-block-start: 0;
     z-index: 20;
-    padding-block: 0.75rem 0.5rem;
     background-color: var(--surface);
     box-shadow: 0 10px 16px -14px rgb(0 0 0 / 0.35);
 }
 
-.storefront > .yn-bnr:empty {
+.top-bar > .yn-bnr {
+    padding-block-start: 0.75rem;
+}
+
+.top-bar > .yn-bnr:empty {
     display: none;
+}
+
+.top-bar + .board {
+    margin-block-start: 0.75rem;
 }
