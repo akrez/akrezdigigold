@@ -831,6 +831,16 @@ body {
     width: 100% !important;
 }
 
+/* The ad stays pinned while the page scrolls under it; the surface fill hides content passing beneath. */
 .storefront > .yn-bnr {
-    padding-block-start: 0.75rem;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    padding-block: 0.75rem 0.5rem;
+    background-color: var(--surface);
+    box-shadow: 0 10px 16px -14px rgb(0 0 0 / 0.35);
+}
+
+.storefront > .yn-bnr:empty {
+    display: none;
 }
