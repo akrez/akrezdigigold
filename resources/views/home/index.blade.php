@@ -1,19 +1,29 @@
 @extends('layouts.app')
 
 @section('title', 'قیمت لحظه‌ای طلای ۱۸ عیار و ارزان‌ترین محصولات | اکرز دیجی گلد')
-@section('meta_description', 'مقایسه لحظه‌ای قیمت طلای ۱۸ عیار از دیجی‌کالا، اسنپ‌شاپ، وال‌گلد و دیگر فروشگاه‌های معتبر و مشاهده ارزان‌ترین محصولات طلا بر اساس قیمت هر گرم.')
+@section('meta_description', 'مقایسه لحظه‌ای قیمت طلای ۱۸ عیار از دیجی‌کالا، اسنپ‌شاپ، وال‌گلد و دیگر فروشگاه‌های معتبر
+    و مشاهده ارزان‌ترین محصولات طلا بر اساس قیمت هر گرم.')
 @section('canonical', url('/'))
 
 @php
     $groups = $cheapest_variants ?? [];
     $chartSeries = collect($charts)->where('carat', 'CARAT_18')->values();
 
-    $toPersianDigits = fn ($value): string => strtr((string) $value, [
-        '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴',
-        '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹',
-        ',' => '٬', '.' => '٫',
+    $toPersianDigits = fn($value): string => strtr((string) $value, [
+        '0' => '۰',
+        '1' => '۱',
+        '2' => '۲',
+        '3' => '۳',
+        '4' => '۴',
+        '5' => '۵',
+        '6' => '۶',
+        '7' => '۷',
+        '8' => '۸',
+        '9' => '۹',
+        ',' => '٬',
+        '.' => '٫',
     ]);
-    $formatToman = fn (int $amount): string => $toPersianDigits(number_format($amount));
+    $formatToman = fn(int $amount): string => $toPersianDigits(number_format($amount));
 
     // Dark brand colors (TGJU black, TechnoGold navy) vanish on the velvet ground, so lift them toward white.
     $legibleColor = function (string $hex): string {
@@ -21,32 +31,34 @@
         [$red, $green, $blue] = array_map('hexdec', str_split($hex, 2));
         $luminance = (0.2126 * $red + 0.7152 * $green + 0.0722 * $blue) / 255;
         if ($luminance >= 0.3) {
-            return '#'.$hex;
+            return '#' . $hex;
         }
 
-        $lift = fn (int $channel): int => (int) round($channel + (255 - $channel) * 0.55);
+        $lift = fn(int $channel): int => (int) round($channel + (255 - $channel) * 0.55);
 
         return sprintf('#%02X%02X%02X', $lift($red), $lift($green), $lift($blue));
     };
 
     $sourceMeta = collect($sources)
-        ->map(fn (array $source): array => [...$source, 'color' => $legibleColor($source['color'])])
+        ->map(fn(array $source): array => [...$source, 'color' => $legibleColor($source['color'])])
         ->keyBy('name');
 
     $categoryLabel = function (string $category): string {
-        $key = 'categories.'.$category;
+        $key = 'categories.' . $category;
 
         return \Illuminate\Support\Facades\Lang::has($key) ? __($key) : $category;
     };
 
-    $groupKey = fn (array $group): string => implode('_', [$group['source'], $group['category'], $group['carat']]);
-    $productTypeKey = fn (array $group): string => implode('_', [$group['category'], $group['carat']]);
+    $groupKey = fn(array $group): string => implode('_', [$group['source'], $group['category'], $group['carat']]);
+    $productTypeKey = fn(array $group): string => implode('_', [$group['category'], $group['carat']]);
 
     // Board: the latest 18k per-gram price of each source, cheapest first.
     $boardRows = $chartSeries
         ->map(function (array $series) use ($sourceMeta): ?array {
-            $latest = collect($series['prices'] ?? [])->filter(fn ($price) => ! empty($price['price']))->last();
-            if (! $latest) {
+            $latest = collect($series['prices'] ?? [])
+                ->filter(fn($price) => !empty($price['price']))
+                ->last();
+            if (!$latest) {
                 return null;
             }
             $meta = $sourceMeta[$series['source']] ?? [];
@@ -69,9 +81,9 @@
 
     // Product filters: product type (category + carat) first, then the stores selling it, cheapest first.
     $defaultGroupIndex = collect($groups)->search(
-        fn (array $group): bool => $group['source'] === 'DIGIKALA'
-            && $group['category'] === 'parsian-gold-coin'
-            && $group['carat'] === 'CARAT_18',
+        fn(array $group): bool => $group['source'] === 'DIGIKALA' &&
+            $group['category'] === 'parsian-gold-coin' &&
+            $group['carat'] === 'CARAT_18',
     );
     $defaultGroupIndex = $defaultGroupIndex === false ? 0 : $defaultGroupIndex;
     $defaultGroupKey = isset($groups[$defaultGroupIndex]) ? $groupKey($groups[$defaultGroupIndex]) : null;
@@ -83,8 +95,8 @@
         $meta = $sourceMeta[$group['source']] ?? [];
 
         $perGramPrices = collect($group['variants'])
-            ->map(fn (array $variant): int => (int) ($variant['ppgr'] ?? 0))
-            ->filter(fn (int $value): bool => $value > 0);
+            ->map(fn(array $variant): int => (int) ($variant['ppgr'] ?? 0))
+            ->filter(fn(int $value): bool => $value > 0);
 
         $productTypes[$typeKey] ??= [
             'key' => $typeKey,
@@ -102,7 +114,10 @@
         ];
     }
     foreach ($productTypes as &$productType) {
-        usort($productType['stores'], fn (array $a, array $b): int => ($a['minPerGram'] ?? PHP_INT_MAX) <=> ($b['minPerGram'] ?? PHP_INT_MAX));
+        usort(
+            $productType['stores'],
+            fn(array $a, array $b): int => ($a['minPerGram'] ?? PHP_INT_MAX) <=> ($b['minPerGram'] ?? PHP_INT_MAX),
+        );
     }
     unset($productType);
 
@@ -111,7 +126,7 @@
     foreach ($groups as $group) {
         foreach ($group['variants'] as $variant) {
             $url = $variant['url'] ?? null;
-            if (! $url || isset($seenUrls[$url])) {
+            if (!$url || isset($seenUrls[$url])) {
                 continue;
             }
             $seenUrls[$url] = true;
@@ -125,10 +140,10 @@
                     'url' => $url,
                 ],
             ];
-            if (! empty($variant['img'])) {
+            if (!empty($variant['img'])) {
                 $item['item']['image'] = $variant['img'];
             }
-            if (! empty($variant['prcr'])) {
+            if (!empty($variant['prcr'])) {
                 $item['item']['offers'] = [
                     '@type' => 'Offer',
                     'price' => $variant['prcr'],
@@ -179,7 +194,12 @@
             </aside>
 
             <main class="col-12 col-xl-8 order-3 order-xl-2 storefront">
-                <div class="top-bar">
+                <div class="yn-bar">
+                    <div class="yn-bnr" id="ynpos-21948"></div>
+                </div>
+
+                <section class="board" aria-labelledby="board-title">
+
                     <header class="masthead">
                         <a class="masthead-brand" href="{{ url('/') }}">
                             <img src="/favicon/favicon-32x32.png" alt="" width="28" height="28">
@@ -192,7 +212,8 @@
                                     aria-controls="appearance-panel">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3Z" />
+                                        <path
+                                            d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3Z" />
                                         <circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none" />
                                         <circle cx="10.5" cy="7" r="1.2" fill="currentColor" stroke="none" />
                                         <circle cx="15.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
@@ -228,13 +249,6 @@
                             </div>
                         </div>
                     </header>
-                </div>
-
-                <div class="yn-bar">
-                    <div class="yn-bnr" id="ynpos-21948"></div>
-                </div>
-
-                <section class="board" aria-labelledby="board-title">
                     <div class="board-head">
                         <h1 id="board-title" class="board-title">قیمت لحظه‌ای طلای ۱۸ عیار و ارزان‌ترین محصولات</h1>
                         <p class="board-sub">قیمت هر گرم طلای ۱۸ عیار در فروشگاه‌های آنلاین، کنار هم.</p>
@@ -250,8 +264,8 @@
                                 ارزان‌ترین هر گرم ۱۸ عیار در
                                 <span class="lead-source">
                                     @if ($cheapestRow['favicon'])
-                                        <img src="{{ $cheapestRow['favicon'] }}" alt="" width="20" height="20"
-                                            loading="lazy" onerror="this.remove()">
+                                        <img src="{{ $cheapestRow['favicon'] }}" alt="" width="20"
+                                            height="20" loading="lazy" onerror="this.remove()">
                                     @endif
                                     {{ $cheapestRow['label'] }}
                                 </span>
@@ -268,8 +282,8 @@
                                         <span class="row-swatch" aria-hidden="true"></span>
                                         <span class="row-store">
                                             @if ($row['favicon'])
-                                                <img class="row-favicon" src="{{ $row['favicon'] }}" alt="" width="22"
-                                                    height="22" loading="lazy" onerror="this.remove()">
+                                                <img class="row-favicon" src="{{ $row['favicon'] }}" alt=""
+                                                    width="22" height="22" loading="lazy" onerror="this.remove()">
                                             @endif
                                             <span class="row-name">{{ $row['label'] }}</span>
                                         </span>
@@ -277,7 +291,8 @@
                                         @if ($loop->first)
                                             <span class="row-delta row-delta-best">ارزان‌ترین</span>
                                         @else
-                                            <span class="row-delta"><bdi dir="ltr">+{{ $formatToman($row['price'] - $cheapestRow['price']) }}</bdi></span>
+                                            <span class="row-delta"><bdi
+                                                    dir="ltr">+{{ $formatToman($row['price'] - $cheapestRow['price']) }}</bdi></span>
                                         @endif
                                         <span class="row-price">{{ $formatToman($row['price']) }}</span>
                                     </button>
@@ -288,7 +303,8 @@
                         <figure class="board-chart">
                             <figcaption class="chart-caption">
                                 <span class="chart-title">روند قیمت امروز</span>
-                                <span class="chart-hint">برای پنهان یا نمایان کردن خط هر فروشگاه، روی ردیفش در تابلو بزنید.</span>
+                                <span class="chart-hint">برای پنهان یا نمایان کردن خط هر فروشگاه، روی ردیفش در تابلو
+                                    بزنید.</span>
                             </figcaption>
                             <div class="chart-frame">
                                 <canvas id="price-chart" role="img"
@@ -296,7 +312,8 @@
                             </div>
                         </figure>
                     @else
-                        <p class="board-empty">قیمت امروز هنوز از فروشگاه‌ها خوانده نشده است. چند دقیقه دیگر دوباره سر بزنید.</p>
+                        <p class="board-empty">قیمت امروز هنوز از فروشگاه‌ها خوانده نشده است. چند دقیقه دیگر دوباره سر
+                            بزنید.</p>
                     @endif
                 </section>
 
@@ -312,8 +329,8 @@
                                         data-group="{{ $store['groupKey'] }}" data-source="{{ $store['source'] }}"
                                         aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}">
                                         @if ($store['favicon'])
-                                            <img src="{{ $store['favicon'] }}" alt="" width="33" height="33"
-                                                loading="lazy" onerror="this.remove()">
+                                            <img src="{{ $store['favicon'] }}" alt="" width="33"
+                                                height="33" loading="lazy" onerror="this.remove()">
                                         @endif
                                         <span class="chip-body">
                                             <span class="chip-category">{{ $type['label'] }}</span>
@@ -325,40 +342,45 @@
                         </div>
 
                         <p class="shelf-note">
-                        قیمت‌ها به تومان است.
+                            قیمت‌ها به تومان است.
                         </p>
 
                         @foreach ($groups as $group)
                             @php $key = $groupKey($group); @endphp
-                            <ol class="products" data-group="{{ $key }}" @if ($key !== $defaultGroupKey) hidden @endif>
+                            <ol class="products" data-group="{{ $key }}"
+                                @if ($key !== $defaultGroupKey) hidden @endif>
                                 @php
                                     // Cheapest gram first; variants without a per-gram price sink to the end.
                                     $sortedVariants = collect($group['variants'])
-                                        ->sortBy(fn (array $variant): int => (int) ($variant['ppgr'] ?? 0) ?: PHP_INT_MAX)
+                                        ->sortBy(
+                                            fn(array $variant): int => (int) ($variant['ppgr'] ?? 0) ?: PHP_INT_MAX,
+                                        )
                                         ->values();
                                 @endphp
                                 @foreach ($sortedVariants as $variant)
                                     <li>
-                                        <a class="product {{ $loop->first && ! empty($variant['ppgr']) ? 'is-best' : '' }}"
+                                        <a class="product {{ $loop->first && !empty($variant['ppgr']) ? 'is-best' : '' }}"
                                             href="{{ $variant['url'] }}" target="_blank" rel="noopener">
                                             <span class="product-thumb {{ empty($variant['img']) ? 'is-empty' : '' }}">
-                                                @if (! empty($variant['img']))
-                                                    <img src="{{ $variant['img'] }}" alt="" width="64" height="64"
-                                                        loading="lazy">
+                                                @if (!empty($variant['img']))
+                                                    <img src="{{ $variant['img'] }}" alt="" width="64"
+                                                        height="64" loading="lazy">
                                                 @endif
                                             </span>
                                             <span class="product-body">
                                                 <span class="product-title">{{ $variant['ttl'] }}</span>
                                                 <span class="product-meta">
                                                     <span>{{ $toPersianDigits($variant['siz']) }} گرم</span>
-                                                    @if (! empty($variant['sel']))
+                                                    @if (!empty($variant['sel']))
                                                         <span>فروشنده: {{ $variant['sel'] }}</span>
                                                     @endif
                                                 </span>
                                             </span>
                                             <span class="product-figures">
-                                                <span class="product-ppg"><small> هر گرم </small>{{ $toPersianDigits($variant['ppgf']) }}</span>
-                                                <span class="product-total"><small> قیمت کل </small>{{ $toPersianDigits($variant['prcf']) }}</span>
+                                                <span class="product-ppg"><small> هر گرم
+                                                    </small>{{ $toPersianDigits($variant['ppgf']) }}</span>
+                                                <span class="product-total"><small> قیمت کل
+                                                    </small>{{ $toPersianDigits($variant['prcf']) }}</span>
                                             </span>
                                         </a>
                                     </li>
@@ -366,7 +388,8 @@
                             </ol>
                         @endforeach
                     @else
-                        <p class="board-empty">الان محصولی برای نمایش نیست. فهرست هر چند دقیقه از فروشگاه‌ها به‌روز می‌شود.</p>
+                        <p class="board-empty">الان محصولی برای نمایش نیست. فهرست هر چند دقیقه از فروشگاه‌ها به‌روز می‌شود.
+                        </p>
                     @endif
                 </section>
 
@@ -390,16 +413,21 @@
     </script>
 
     <script type="module">
-        const { chartSeries, sourceMeta } = window.__HOME__;
+        const {
+            chartSeries,
+            sourceMeta
+        } = window.__HOME__;
 
         const faNumber = new Intl.NumberFormat('fa-IR');
         const formatPrice = (value) => faNumber.format(Math.round(value));
-        const toPersianDigits = (text) => String(text).replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[digit]);
+        const toPersianDigits = (text) => String(text).replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹' [digit]);
         // Tokens are color-mix() expressions; paint one pixel to get a plain rgba() canvas can use.
         const probe = document.createElement('span');
         probe.hidden = true;
         document.body.appendChild(probe);
-        const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        const pixel = document.createElement('canvas').getContext('2d', {
+            willReadFrequently: true
+        });
         const token = (name) => {
             probe.style.color = `var(${name})`;
             pixel.clearRect(0, 0, 1, 1);
@@ -450,7 +478,10 @@
                 };
             });
 
-            return { labels, datasets };
+            return {
+                labels,
+                datasets
+            };
         };
 
         const canvas = document.getElementById('price-chart');
@@ -466,11 +497,26 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    animation: reduceMotion ? false : { duration: 700, easing: 'easeOutExpo' },
-                    layout: { padding: { top: 8, right: 4, bottom: 0, left: 4 } },
-                    interaction: { mode: 'index', intersect: false },
+                    animation: reduceMotion ? false : {
+                        duration: 700,
+                        easing: 'easeOutExpo'
+                    },
+                    layout: {
+                        padding: {
+                            top: 8,
+                            right: 4,
+                            bottom: 0,
+                            left: 4
+                        }
+                    },
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
                     plugins: {
-                        legend: { display: false },
+                        legend: {
+                            display: false
+                        },
                         tooltip: {
                             rtl: true,
                             textDirection: 'rtl',
@@ -482,25 +528,40 @@
                             padding: 10,
                             boxPadding: 4,
                             usePointStyle: true,
-                            titleFont: { family: fontFamily, size: 13, weight: '700' },
-                            bodyFont: { family: fontFamily, size: 13 },
+                            titleFont: {
+                                family: fontFamily,
+                                size: 13,
+                                weight: '700'
+                            },
+                            bodyFont: {
+                                family: fontFamily,
+                                size: 13
+                            },
                             itemSort: (a, b) => a.parsed.y - b.parsed.y,
                             callbacks: {
                                 title: (items) => `ساعت ${toPersianDigits(items[0].label)}`,
-                                label: (context) => `${context.dataset.label}: ${formatPrice(context.parsed.y * 1000)}`,
+                                label: (context) =>
+                                    `${context.dataset.label}: ${formatPrice(context.parsed.y * 1000)}`,
                             },
                         },
                     },
                     scales: {
                         x: {
-                            grid: { display: false },
-                            border: { color: gridColor },
+                            grid: {
+                                display: false
+                            },
+                            border: {
+                                color: gridColor
+                            },
                             ticks: {
                                 color: tickColor,
                                 maxRotation: 0,
                                 autoSkip: true,
                                 maxTicksLimit: 6,
-                                font: { family: fontFamily, size: 12 },
+                                font: {
+                                    family: fontFamily,
+                                    size: 12
+                                },
                                 callback(value) {
                                     return toPersianDigits(this.getLabelForValue(value));
                                 },
@@ -510,13 +571,28 @@
                             position: 'right',
                             beginAtZero: false,
                             grace: '8%',
-                            border: { display: false },
-                            grid: { color: gridColor },
-                            title: { display: true, text: 'هزار تومان', color: tickColor, font: { family: fontFamily, size: 11 } },
+                            border: {
+                                display: false
+                            },
+                            grid: {
+                                color: gridColor
+                            },
+                            title: {
+                                display: true,
+                                text: 'هزار تومان',
+                                color: tickColor,
+                                font: {
+                                    family: fontFamily,
+                                    size: 11
+                                }
+                            },
                             ticks: {
                                 color: tickColor,
                                 maxTicksLimit: 5,
-                                font: { family: fontFamily, size: 12 },
+                                font: {
+                                    family: fontFamily,
+                                    size: 12
+                                },
                                 callback: (value) => formatPrice(value),
                             },
                         },
@@ -532,7 +608,9 @@
             }
             const tickColor = token('--text-3');
             const gridColor = token('--line-faint');
-            const { tooltip } = chart.options.plugins;
+            const {
+                tooltip
+            } = chart.options.plugins;
             tooltip.backgroundColor = token('--surface-raised');
             tooltip.borderColor = token('--line');
             tooltip.titleColor = token('--text');
@@ -604,7 +682,8 @@
             }
         });
 
-        const datasetIndexOf = (source) => (chart ? chart.data.datasets.findIndex((dataset) => dataset.source === source) : -1);
+        const datasetIndexOf = (source) => (chart ? chart.data.datasets.findIndex((dataset) => dataset.source === source) :
+            -1);
 
         const emphasize = (activeIndex) => {
             chart.data.datasets.forEach((dataset, index) => {
