@@ -55,27 +55,39 @@
 
 @stack('head')
 
-{{-- Apply the saved mode and accent before first paint so the page never flashes the defaults. --}}
+{{-- Apply the saved mode and accent before first paint so the page never flashes defaults. --}}
 <script>
     (function () {
+        var darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+        function apply(mode, accent) {
+            if (['light', 'dark', 'auto'].indexOf(mode) === -1) {
+                mode = 'auto';
+            }
+            if (['gold', 'turquoise', 'ruby', 'emerald', 'lapis'].indexOf(accent) === -1) {
+                accent = 'gold';
+            }
+
+            var theme = mode === 'auto' ? (darkMedia.matches ? 'dark' : 'light') : mode;
+            var root = document.documentElement;
+            root.dataset.themeMode = mode;
+            root.dataset.accent = accent;
+            root.dataset.theme = theme;
+            root.style.colorScheme = theme;
+
+            return { mode: mode, accent: accent, theme: theme };
+        }
+
+        window.__THEME__ = { apply: apply, darkMedia: darkMedia };
+
         var mode = null;
         var accent = null;
         try {
             mode = localStorage.getItem('theme');
             accent = localStorage.getItem('accent');
         } catch (e) {}
-        if (['light', 'dark', 'auto'].indexOf(mode) === -1) {
-            mode = 'auto';
-        }
-        if (['gold', 'turquoise', 'ruby', 'emerald', 'lapis'].indexOf(accent) === -1) {
-            accent = 'gold';
-        }
-        var root = document.documentElement;
-        root.dataset.themeMode = mode;
-        root.dataset.accent = accent;
-        root.dataset.theme = mode === 'auto'
-            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-            : mode;
+
+        apply(mode, accent);
     })();
 </script>
 

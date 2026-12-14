@@ -176,6 +176,70 @@
             ],
         ],
     ];
+
+    // Built-in Tailwind palette mappings for the 5 gemstone accents.
+    $accentText = implode(' ', [
+        'group-data-[accent=gold]/theme:text-amber-700 dark:group-data-[accent=gold]/theme:text-amber-300',
+        'group-data-[accent=turquoise]/theme:text-teal-700 dark:group-data-[accent=turquoise]/theme:text-teal-300',
+        'group-data-[accent=ruby]/theme:text-rose-700 dark:group-data-[accent=ruby]/theme:text-rose-300',
+        'group-data-[accent=emerald]/theme:text-emerald-700 dark:group-data-[accent=emerald]/theme:text-emerald-300',
+        'group-data-[accent=lapis]/theme:text-blue-700 dark:group-data-[accent=lapis]/theme:text-blue-300',
+    ]);
+
+    $accentBorder = implode(' ', [
+        'group-data-[accent=gold]/theme:border-amber-700/30 dark:group-data-[accent=gold]/theme:border-amber-400/40',
+        'group-data-[accent=turquoise]/theme:border-teal-700/30 dark:group-data-[accent=turquoise]/theme:border-teal-400/40',
+        'group-data-[accent=ruby]/theme:border-rose-700/30 dark:group-data-[accent=ruby]/theme:border-rose-400/40',
+        'group-data-[accent=emerald]/theme:border-emerald-700/30 dark:group-data-[accent=emerald]/theme:border-emerald-400/40',
+        'group-data-[accent=lapis]/theme:border-blue-700/30 dark:group-data-[accent=lapis]/theme:border-blue-400/40',
+    ]);
+
+    $accentBadge = implode(' ', [
+        'group-data-[accent=gold]/theme:bg-amber-500 group-data-[accent=gold]/theme:text-stone-950',
+        'group-data-[accent=turquoise]/theme:bg-teal-600 group-data-[accent=turquoise]/theme:text-white',
+        'group-data-[accent=ruby]/theme:bg-rose-600 group-data-[accent=ruby]/theme:text-white',
+        'group-data-[accent=emerald]/theme:bg-emerald-600 group-data-[accent=emerald]/theme:text-white',
+        'group-data-[accent=lapis]/theme:bg-blue-600 group-data-[accent=lapis]/theme:text-white',
+    ]);
+
+    $accentRing = implode(' ', [
+        'group-data-[accent=gold]/theme:ring-amber-500',
+        'group-data-[accent=turquoise]/theme:ring-teal-600',
+        'group-data-[accent=ruby]/theme:ring-rose-600',
+        'group-data-[accent=emerald]/theme:ring-emerald-600',
+        'group-data-[accent=lapis]/theme:ring-blue-600',
+    ]);
+
+    $accentInteractive = implode(' ', [
+        'group-data-[accent=gold]/theme:hover:text-amber-700 dark:group-data-[accent=gold]/theme:hover:text-amber-300',
+        'group-data-[accent=gold]/theme:aria-[expanded=true]:text-amber-700 dark:group-data-[accent=gold]/theme:aria-[expanded=true]:text-amber-300',
+        'group-data-[accent=gold]/theme:hover:border-amber-700/40 dark:group-data-[accent=gold]/theme:hover:border-amber-400/50',
+        'group-data-[accent=gold]/theme:aria-[expanded=true]:border-amber-700/40 dark:group-data-[accent=gold]/theme:aria-[expanded=true]:border-amber-400/50',
+        'group-data-[accent=turquoise]/theme:hover:text-teal-700 dark:group-data-[accent=turquoise]/theme:hover:text-teal-300',
+        'group-data-[accent=turquoise]/theme:aria-[expanded=true]:text-teal-700 dark:group-data-[accent=turquoise]/theme:aria-[expanded=true]:text-teal-300',
+        'group-data-[accent=turquoise]/theme:hover:border-teal-700/40 dark:group-data-[accent=turquoise]/theme:hover:border-teal-400/50',
+        'group-data-[accent=turquoise]/theme:aria-[expanded=true]:border-teal-700/40 dark:group-data-[accent=turquoise]/theme:aria-[expanded=true]:border-teal-400/50',
+        'group-data-[accent=ruby]/theme:hover:text-rose-700 dark:group-data-[accent=ruby]/theme:hover:text-rose-300',
+        'group-data-[accent=ruby]/theme:aria-[expanded=true]:text-rose-700 dark:group-data-[accent=ruby]/theme:aria-[expanded=true]:text-rose-300',
+        'group-data-[accent=ruby]/theme:hover:border-rose-700/40 dark:group-data-[accent=ruby]/theme:hover:border-rose-400/50',
+        'group-data-[accent=ruby]/theme:aria-[expanded=true]:border-rose-700/40 dark:group-data-[accent=ruby]/theme:aria-[expanded=true]:border-rose-400/50',
+        'group-data-[accent=emerald]/theme:hover:text-emerald-700 dark:group-data-[accent=emerald]/theme:hover:text-emerald-300',
+        'group-data-[accent=emerald]/theme:aria-[expanded=true]:text-emerald-700 dark:group-data-[accent=emerald]/theme:aria-[expanded=true]:text-emerald-300',
+        'group-data-[accent=emerald]/theme:hover:border-emerald-700/40 dark:group-data-[accent=emerald]/theme:hover:border-emerald-400/50',
+        'group-data-[accent=emerald]/theme:aria-[expanded=true]:border-emerald-700/40 dark:group-data-[accent=emerald]/theme:aria-[expanded=true]:border-emerald-400/50',
+        'group-data-[accent=lapis]/theme:hover:text-blue-700 dark:group-data-[accent=lapis]/theme:hover:text-blue-300',
+        'group-data-[accent=lapis]/theme:aria-[expanded=true]:text-blue-700 dark:group-data-[accent=lapis]/theme:aria-[expanded=true]:text-blue-300',
+        'group-data-[accent=lapis]/theme:hover:border-blue-700/40 dark:group-data-[accent=lapis]/theme:hover:border-blue-400/50',
+        'group-data-[accent=lapis]/theme:aria-[expanded=true]:border-blue-700/40 dark:group-data-[accent=lapis]/theme:aria-[expanded=true]:border-blue-400/50',
+    ]);
+
+    $accentSwatches = [
+        'gold' => ['طلایی', 'bg-amber-500', 'group-has-[:checked]:ring-amber-500'],
+        'turquoise' => ['فیروزه‌ای', 'bg-teal-600', 'group-has-[:checked]:ring-teal-600'],
+        'ruby' => ['یاقوتی', 'bg-rose-600', 'group-has-[:checked]:ring-rose-600'],
+        'emerald' => ['زمردی', 'bg-emerald-600', 'group-has-[:checked]:ring-emerald-600'],
+        'lapis' => ['لاجوردی', 'bg-blue-600', 'group-has-[:checked]:ring-blue-600'],
+    ];
 @endphp
 
 @push('head')
@@ -185,33 +249,48 @@
 @endpush
 
 @section('content')
+    <script>
+        window.__HOME__ = {
+            chartSeries: @json($chartSeries),
+            sourceMeta: @json($sourceMeta),
+            defaultGroupKey: @json($defaultGroupKey),
+        };
+    </script>
 
-    <div class="container-fluid">
-        <div class="row">
+    <div class="w-full px-3" x-data="goldBoard()">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-x-6">
 
-            <aside class="col-12 col-xl-2 order-1 order-xl-1" aria-label="تبلیغات">
-                <div class="ad-slot" data-ad-slot="side-1"></div>
+            <aside class="order-1 xl:order-1 xl:col-span-2" aria-label="تبلیغات">
+                <div data-ad-slot="side-1"></div>
             </aside>
 
-            <main class="col-12 col-xl-8 order-3 order-xl-2 storefront">
-                <div class="yn-bar">
-                    <div class="yn-bnr" id="ynpos-21948"></div>
+            <main class="order-3 xl:order-2 xl:col-span-8 w-full max-w-[880px] mx-auto pb-10">
+                <div class="mt-3">
+                    <div class="[&>div>iframe]:w-full!" id="ynpos-21948"></div>
                 </div>
 
-                <section class="board" aria-labelledby="board-title">
+                <section
+                    class="relative p-[clamp(1.25rem,4vw,2rem)] max-sm:-mx-1 max-sm:px-[0.9rem] max-sm:py-[1.1rem] bg-linear-to-b from-white to-stone-50 dark:from-stone-900 dark:to-stone-950 border {{ $accentBorder }} rounded-[10px] shadow-[inset_0_0_0_5px_var(--color-white),inset_0_0_0_6px_rgb(120_113_108/0.16),0_24px_48px_-24px_rgb(0_0_0/0.35)] dark:shadow-[inset_0_0_0_5px_var(--color-stone-900),inset_0_0_0_6px_rgb(214_211_209/0.14),0_24px_48px_-24px_rgb(0_0_0/0.75)]"
+                    aria-labelledby="board-title">
 
-                    <header class="masthead">
-                        <a class="masthead-brand" href="{{ url('/') }}">
+                    <header
+                        class="flex items-center justify-between gap-4 mb-3 max-sm:-mx-1 max-sm:px-[0.9rem] max-sm:py-[1.1rem]">
+                        <a class="inline-flex items-center gap-[0.6rem] text-stone-900 dark:text-stone-100 text-[1.25rem] font-extrabold no-underline focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px] focus-visible:rounded-md"
+                            href="{{ url('/') }}">
                             <img src="/favicon/favicon-32x32.png" alt="" width="28" height="28">
                             <span>اکرز دیجی گلد</span>
                         </a>
-                        <div class="masthead-tools">
-                            <div class="appearance">
-                                <button type="button" class="appearance-button" id="appearance-button"
+                        <div class="flex items-center gap-3">
+                            <div class="relative" @click.outside="closeAppearance()"
+                                @keydown.escape.window="closeAppearance(true)">
+                                <button type="button" id="appearance-button" x-ref="appearanceButton"
+                                    @click="toggleAppearance()"
+                                    class="inline-grid place-items-center w-10 h-10 p-0 text-stone-700 dark:text-stone-300 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none {{ $accentInteractive }} focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
                                     aria-label="ظاهر صفحه" title="ظاهر صفحه" aria-expanded="false"
-                                    aria-controls="appearance-panel">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    :aria-expanded="String(appearanceOpen)" aria-controls="appearance-panel">
+                                    <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true">
                                         <path
                                             d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3Z" />
                                         <circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none" />
@@ -219,27 +298,42 @@
                                         <circle cx="15.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
                                     </svg>
                                 </button>
-                                <div class="appearance-panel" id="appearance-panel" hidden>
-                                    <fieldset class="appearance-group">
-                                        <legend>حالت</legend>
-                                        <div class="mode-options">
+                                <div id="appearance-panel" x-ref="appearancePanel" style="display: none"
+                                    x-show="appearanceOpen"
+                                    x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
+                                    x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.98]"
+                                    x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                    class="absolute top-[calc(100%+0.5rem)] end-0 z-30 w-[min(18rem,calc(100vw-2rem))] p-4 bg-white dark:bg-stone-900 border {{ $accentBorder }} rounded-xl shadow-2xl origin-top-left">
+                                    <fieldset class="m-0 p-0 border-0">
+                                        <legend
+                                            class="float-none mb-2 text-stone-500 dark:text-stone-400 text-[0.8rem] font-semibold">
+                                            حالت</legend>
+                                        <div class="grid grid-cols-3 p-[3px] bg-stone-100 dark:bg-stone-800 rounded-full">
                                             @foreach (['light' => 'روشن', 'dark' => 'تیره', 'auto' => 'خودکار'] as $mode => $modeLabel)
-                                                <label class="mode-option">
-                                                    <input class="visually-hidden" type="radio" name="theme-mode"
-                                                        value="{{ $mode }}">
+                                                <label
+                                                    class="py-[0.4rem] text-stone-700 dark:text-stone-300 text-[0.85rem] font-bold text-center rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none has-[:checked]:text-white dark:has-[:checked]:text-stone-950 has-[:checked]:bg-stone-900 dark:has-[:checked]:bg-stone-100 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-stone-900 dark:has-[:focus-visible]:outline-stone-100 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:rounded-md">
+                                                    <input class="sr-only" type="radio" name="theme-mode"
+                                                        value="{{ $mode }}" x-model="themeMode"
+                                                        @change="setThemeMode('{{ $mode }}')">
                                                     {{ $modeLabel }}
                                                 </label>
                                             @endforeach
                                         </div>
                                     </fieldset>
-                                    <fieldset class="appearance-group">
-                                        <legend>رنگ اصلی</legend>
-                                        <div class="accent-options">
-                                            @foreach (['gold' => ['طلایی', '#c9a227'], 'turquoise' => ['فیروزه‌ای', '#16a09e'], 'ruby' => ['یاقوتی', '#c42847'], 'emerald' => ['زمردی', '#1f915a'], 'lapis' => ['لاجوردی', '#2f54c4']] as $accent => [$accentLabel, $swatch])
-                                                <label class="accent-option" style="--swatch: {{ $swatch }};">
-                                                    <input class="visually-hidden" type="radio" name="theme-accent"
-                                                        value="{{ $accent }}">
-                                                    <span class="accent-swatch" aria-hidden="true"></span>
+                                    <fieldset class="m-0 mt-4 p-0 border-0">
+                                        <legend
+                                            class="float-none mb-2 text-stone-500 dark:text-stone-400 text-[0.8rem] font-semibold">
+                                            رنگ اصلی</legend>
+                                        <div class="grid grid-cols-5 gap-1">
+                                            @foreach ($accentSwatches as $accentKey => [$accentLabel, $swatchBg, $swatchCheckedRing])
+                                                <label
+                                                    class="group flex flex-col items-center gap-[0.35rem] py-1 text-stone-500 dark:text-stone-400 text-[0.72rem] font-semibold cursor-pointer has-[:checked]:text-stone-900 dark:has-[:checked]:text-stone-100 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-stone-900 dark:has-[:focus-visible]:outline-stone-100 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:rounded-md">
+                                                    <input class="sr-only" type="radio" name="theme-accent"
+                                                        value="{{ $accentKey }}" x-model="accent"
+                                                        @change="setAccent('{{ $accentKey }}')">
+                                                    <span
+                                                        class="w-[30px] h-[30px] rounded-full {{ $swatchBg }} shadow-[inset_0_-6px_10px_rgb(0_0_0/0.18),inset_0_4px_8px_rgb(255_255_255/0.3)] transition-all duration-200 ease-out motion-reduce:transition-none group-hover:-translate-y-px group-has-[:checked]:ring-2 group-has-[:checked]:ring-offset-2 group-has-[:checked]:ring-offset-white dark:group-has-[:checked]:ring-offset-stone-900 {{ $swatchCheckedRing }}"
+                                                        aria-hidden="true"></span>
                                                     {{ $accentLabel }}
                                                 </label>
                                             @endforeach
@@ -249,106 +343,138 @@
                             </div>
                         </div>
                     </header>
-                    <div class="board-head">
-                        <h1 id="board-title" class="board-title">قیمت لحظه‌ای طلای ۱۸ عیار و ارزان‌ترین محصولات</h1>
-                        <p class="board-sub">قیمت هر گرم طلای ۱۸ عیار در فروشگاه‌های آنلاین، کنار هم.</p>
+
+                    <div>
+                        <h1 id="board-title"
+                            class="m-0 mb-[0.35rem] text-stone-900 dark:text-stone-100 text-[clamp(1rem,2.6vw,1.3rem)] font-extrabold leading-[1.6]">
+                            قیمت لحظه‌ای طلای ۱۸ عیار و ارزان‌ترین محصولات</h1>
+                        <p class="m-0 text-stone-500 dark:text-stone-400 text-[0.9rem]">قیمت هر گرم طلای ۱۸ عیار در
+                            فروشگاه‌های آنلاین، کنار هم.</p>
                     </div>
 
                     @if ($cheapestRow)
-                        <div class="board-lead">
-                            <p class="lead-figure">
-                                <span class="lead-number">{{ $formatToman($cheapestRow['price']) }}</span>
-                                <span class="lead-unit">تومان</span>
+                        <div class="my-[0.8rem] pb-[0.8rem] border-b border-dashed {{ $accentBorder }}">
+                            <p class="flex items-baseline flex-wrap gap-[0.6rem] m-0">
+                                <span
+                                    class="text-stone-900 dark:text-stone-100 text-[1.8rem] font-extrabold leading-[1.1] tracking-[-0.01em] dark:[text-shadow:0_0_18px_rgb(255_255_255/0.18)]">{{ $formatToman($cheapestRow['price']) }}</span>
+                                <span class="{{ $accentText }} text-[1.1rem] font-bold">تومان</span>
                             </p>
-                            <p class="lead-caption">
+                            <p
+                                class="flex items-center flex-wrap gap-[0.4rem] mt-2 mb-0 text-stone-700 dark:text-stone-300 text-[0.95rem]">
                                 ارزان‌ترین هر گرم ۱۸ عیار در
-                                <span class="lead-source">
+                                <span class="inline-flex items-center gap-[0.35rem] {{ $accentText }} font-extrabold">
                                     @if ($cheapestRow['favicon'])
-                                        <img src="{{ $cheapestRow['favicon'] }}" alt="" width="20"
-                                            height="20" loading="lazy" onerror="this.remove()">
+                                        <img class="rounded-full bg-white" src="{{ $cheapestRow['favicon'] }}"
+                                            alt="" width="20" height="20" loading="lazy"
+                                            onerror="this.remove()">
                                     @endif
                                     {{ $cheapestRow['label'] }}
                                 </span>
                             </p>
                         </div>
 
-                        <ol class="board-rows" aria-label="قیمت هر گرم در هر فروشگاه">
+                        <ol class="m-0 p-0 list-none" aria-label="قیمت هر گرم در هر فروشگاه">
                             @foreach ($boardRows as $row)
                                 <li>
-                                    <button type="button" class="board-row {{ $loop->first ? 'is-cheapest' : '' }}"
-                                        style="--source-color: {{ $row['color'] }}; --row-index: {{ $loop->index }};"
+                                    <button type="button"
+                                        class="group flex items-center gap-3 w-full min-h-[52px] px-3 py-2 max-sm:flex-wrap max-sm:gap-y-[0.1rem] max-sm:px-[0.4rem] text-inherit text-start bg-transparent border-0 rounded-md cursor-pointer disabled:cursor-default transition-colors duration-200 ease-out motion-reduce:transition-none hover:bg-stone-100 dark:hover:bg-stone-800/80 focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
+                                        style="--source-color: {{ $row['color'] }};"
                                         data-source="{{ $row['source'] }}" aria-pressed="true"
+                                        :aria-pressed="String(isSourceVisible('{{ $row['source'] }}'))"
+                                        :disabled="!hasChart('{{ $row['source'] }}')"
+                                        @click="toggleSource('{{ $row['source'] }}')"
+                                        @mouseenter="highlightSource('{{ $row['source'] }}')"
+                                        @focus="highlightSource('{{ $row['source'] }}')"
+                                        @mouseleave="clearHighlight()" @blur="clearHighlight()"
                                         aria-label="{{ $row['label'] }}، {{ $formatToman($row['price']) }} تومان؛ نمایش خط در نمودار">
-                                        <span class="row-swatch" aria-hidden="true"></span>
-                                        <span class="row-store">
+                                        <span
+                                            class="shrink-0 w-[18px] h-0 border-t-[3px] border-[var(--source-color)] transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:border-dashed group-aria-[pressed=false]:opacity-50"
+                                            aria-hidden="true"></span>
+                                        <span class="inline-flex items-center gap-2 min-w-0 max-sm:flex-auto">
                                             @if ($row['favicon'])
-                                                <img class="row-favicon" src="{{ $row['favicon'] }}" alt=""
-                                                    width="22" height="22" loading="lazy" onerror="this.remove()">
+                                                <img class="shrink-0 rounded-full bg-white object-contain"
+                                                    src="{{ $row['favicon'] }}" alt="" width="22" height="22"
+                                                    loading="lazy" onerror="this.remove()">
                                             @endif
-                                            <span class="row-name">{{ $row['label'] }}</span>
+                                            <span
+                                                class="text-stone-700 dark:text-stone-300 font-bold whitespace-nowrap transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:opacity-55">{{ $row['label'] }}</span>
                                         </span>
-                                        <span class="row-leader" aria-hidden="true"></span>
+                                        <span
+                                            class="flex-auto min-w-4 self-center border-b-2 border-dotted border-stone-200 dark:border-stone-800 translate-y-1 max-sm:hidden"
+                                            aria-hidden="true"></span>
                                         @if ($loop->first)
-                                            <span class="row-delta row-delta-best">ارزان‌ترین</span>
+                                            <span
+                                                class="px-[0.55rem] py-[0.1rem] {{ $accentBadge }} text-[0.8rem] font-extrabold whitespace-nowrap rounded-full">ارزان‌ترین</span>
                                         @else
-                                            <span class="row-delta"><bdi
+                                            <span
+                                                class="text-stone-500 dark:text-stone-400 text-[0.8rem] whitespace-nowrap max-sm:order-5 max-sm:basis-full max-sm:ps-[calc(18px+0.75rem)]"><bdi
                                                     dir="ltr">+{{ $formatToman($row['price'] - $cheapestRow['price']) }}</bdi></span>
                                         @endif
-                                        <span class="row-price">{{ $formatToman($row['price']) }}</span>
+                                        <span
+                                            class="min-w-[7.5ch] {{ $loop->first ? $accentText : 'text-stone-900 dark:text-stone-100' }} text-[1.05rem] font-extrabold text-end tabular-nums transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:opacity-55">{{ $formatToman($row['price']) }}</span>
                                     </button>
                                 </li>
                             @endforeach
                         </ol>
 
-                        <figure class="board-chart">
-                            <figcaption class="chart-caption">
-                                <span class="chart-title">روند قیمت امروز</span>
-                                <span class="chart-hint">برای پنهان یا نمایان کردن خط هر فروشگاه، روی ردیفش در تابلو
-                                    بزنید.</span>
+                        <figure class="mt-[0.8rem] mb-0">
+                            <figcaption class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
+                                <span class="text-stone-900 dark:text-stone-100 font-extrabold">روند قیمت امروز</span>
+                                <span class="text-stone-500 dark:text-stone-400 text-[0.8rem]">برای پنهان یا نمایان کردن
+                                    خط هر فروشگاه، روی ردیفش در تابلو بزنید.</span>
                             </figcaption>
-                            <div class="chart-frame">
-                                <canvas id="price-chart" role="img"
+                            <div class="relative h-[clamp(220px,34vh,300px)]">
+                                <canvas id="price-chart" x-ref="priceChart" role="img"
                                     aria-label="نمودار قیمت هر گرم طلای ۱۸ عیار در فروشگاه‌های مختلف"></canvas>
                             </div>
                         </figure>
                     @else
-                        <p class="board-empty">قیمت امروز هنوز از فروشگاه‌ها خوانده نشده است. چند دقیقه دیگر دوباره سر
-                            بزنید.</p>
+                        <p
+                            class="mt-6 mb-0 p-5 text-stone-700 dark:text-stone-300 border border-dashed border-stone-300 dark:border-stone-700 rounded-md">
+                            قیمت امروز هنوز از فروشگاه‌ها خوانده نشده است. چند دقیقه دیگر دوباره سر بزنید.</p>
                     @endif
                 </section>
 
-                <section class="shelf" aria-labelledby="products-title">
-                    <h2 id="products-title" class="shelf-title">ارزان‌ترین محصولات طلا</h2>
+                <section class="mt-12" aria-labelledby="products-title">
+                    <h2 id="products-title" class="m-0 mb-4 text-stone-900 dark:text-stone-100 text-[1.2rem] font-extrabold">
+                        ارزان‌ترین محصولات طلا</h2>
 
                     @if (count($groups))
-                        <div class="filter" role="group" aria-label="سورس، دسته‌بندی و عیار">
+                        <div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="سورس، دسته‌بندی و عیار">
                             @foreach ($productTypes as $type)
                                 @foreach ($type['stores'] as $store)
-                                    <button type="button" class="filter-chip group-chip"
+                                    <button type="button"
+                                        class="group inline-flex items-center shrink-0 gap-[0.4rem] min-h-[44px] py-[0.45rem] ps-[0.45rem] pe-[0.95rem] text-stone-700 dark:text-stone-300 text-[0.9rem] font-bold whitespace-nowrap bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none hover:text-[var(--source-color)] hover:border-[var(--source-color)] aria-[pressed=true]:text-white aria-[pressed=true]:bg-[var(--source-color)] aria-[pressed=true]:border-[var(--source-color)] focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
                                         style="--source-color: {{ $store['color'] }};"
                                         data-group="{{ $store['groupKey'] }}" data-source="{{ $store['source'] }}"
-                                        aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}">
+                                        aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}"
+                                        :aria-pressed="String(activeGroup === '{{ $store['groupKey'] }}')"
+                                        @click="selectGroup('{{ $store['groupKey'] }}')">
                                         @if ($store['favicon'])
-                                            <img src="{{ $store['favicon'] }}" alt="" width="33"
-                                                height="33" loading="lazy" onerror="this.remove()">
+                                            <img class="rounded-full bg-white" src="{{ $store['favicon'] }}"
+                                                alt="" width="33" height="33" loading="lazy"
+                                                onerror="this.remove()">
                                         @endif
-                                        <span class="chip-body">
-                                            <span class="chip-category">{{ $type['label'] }}</span>
-                                            <span class="chip-meta">{{ $type['carat'] }} · {{ $store['label'] }}</span>
+                                        <span class="flex flex-col items-start leading-[1.25]">
+                                            <span class="font-extrabold">{{ $type['label'] }}</span>
+                                            <span
+                                                class="text-stone-500 dark:text-stone-400 text-[0.75rem] font-medium group-aria-[pressed=true]:text-white/85">{{ $type['carat'] }}
+                                                · {{ $store['label'] }}</span>
                                         </span>
                                     </button>
                                 @endforeach
                             @endforeach
                         </div>
 
-                        <p class="shelf-note">
+                        <p class="mt-1 mb-4 text-stone-500 dark:text-stone-400 text-[0.8rem]">
                             قیمت‌ها به تومان است.
                         </p>
 
                         @foreach ($groups as $group)
                             @php $key = $groupKey($group); @endphp
-                            <ol class="products" data-group="{{ $key }}"
-                                @if ($key !== $defaultGroupKey) hidden @endif>
+                            <ol class="m-0 p-0 list-none border-t border-stone-200 dark:border-stone-800"
+                                data-group="{{ $key }}" @if ($key !== $defaultGroupKey) hidden @endif
+                                :hidden="activeGroup !== '{{ $key }}'">
                                 @php
                                     // Cheapest gram first; variants without a per-gram price sink to the end.
                                     $sortedVariants = collect($group['variants'])
@@ -358,28 +484,40 @@
                                         ->values();
                                 @endphp
                                 @foreach ($sortedVariants as $variant)
+                                    @php $isBest = $loop->first && !empty($variant['ppgr']); @endphp
                                     <li>
-                                        <a class="product {{ $loop->first && !empty($variant['ppgr']) ? 'is-best' : '' }}"
+                                        <a class="group flex items-center gap-[0.9rem] px-2 py-[0.85rem] max-sm:flex-wrap max-sm:px-[0.15rem] text-inherit no-underline border-b border-stone-200 dark:border-stone-800 transition-colors duration-200 ease-out motion-reduce:transition-none hover:bg-white dark:hover:bg-stone-900 focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
                                             href="{{ $variant['url'] }}" target="_blank" rel="noopener">
-                                            <span class="product-thumb {{ empty($variant['img']) ? 'is-empty' : '' }}">
+                                            <span
+                                                class="shrink-0 w-16 h-16 max-sm:w-14 max-sm:h-14 overflow-hidden rounded-md {{ empty($variant['img']) ? 'bg-stone-100 dark:bg-stone-800' : 'bg-white' }} {{ $isBest ? 'ring-2 ' . $accentRing : 'ring-1 ring-stone-200 dark:ring-stone-800' }}">
                                                 @if (!empty($variant['img']))
-                                                    <img src="{{ $variant['img'] }}" alt="" width="64"
+                                                    <img class="w-full h-full object-contain"
+                                                        src="{{ $variant['img'] }}" alt="" width="64"
                                                         height="64" loading="lazy">
                                                 @endif
                                             </span>
-                                            <span class="product-body">
-                                                <span class="product-title">{{ $variant['ttl'] }}</span>
-                                                <span class="product-meta">
+                                            <span
+                                                class="flex flex-auto flex-col gap-[0.3rem] min-w-0 max-sm:basis-[calc(100%-56px-0.9rem)]">
+                                                <span
+                                                    class="line-clamp-2 text-stone-900 dark:text-stone-100 text-[0.92rem] font-semibold leading-[1.7] group-hover:underline group-hover:decoration-stone-400 dark:group-hover:decoration-stone-600 group-hover:underline-offset-[0.35em]">{{ $variant['ttl'] }}</span>
+                                                <span
+                                                    class="flex flex-wrap gap-x-[0.9rem] gap-y-[0.2rem] text-stone-500 dark:text-stone-400 text-[0.8rem]">
                                                     <span>{{ $toPersianDigits($variant['siz']) }} گرم</span>
                                                     @if (!empty($variant['sel']))
                                                         <span>فروشنده: {{ $variant['sel'] }}</span>
                                                     @endif
                                                 </span>
                                             </span>
-                                            <span class="product-figures">
-                                                <span class="product-ppg"><small> هر گرم
+                                            <span
+                                                class="flex shrink-0 flex-col items-end gap-[0.2rem] text-end max-sm:flex-row max-sm:items-baseline max-sm:justify-between max-sm:basis-full max-sm:ps-[calc(56px+0.9rem)]">
+                                                <span
+                                                    class="{{ $isBest ? $accentText : 'text-stone-900 dark:text-stone-100' }} text-[1.05rem] font-extrabold whitespace-nowrap tabular-nums"><small
+                                                        class="text-stone-500 dark:text-stone-400 text-[0.72rem] font-medium">
+                                                        هر گرم
                                                     </small>{{ $toPersianDigits($variant['ppgf']) }}</span>
-                                                <span class="product-total"><small> قیمت کل
+                                                <span
+                                                    class="text-stone-500 dark:text-stone-400 text-[0.78rem] whitespace-nowrap"><small>
+                                                        قیمت کل
                                                     </small>{{ $toPersianDigits($variant['prcf']) }}</span>
                                             </span>
                                         </a>
@@ -388,344 +526,22 @@
                             </ol>
                         @endforeach
                     @else
-                        <p class="board-empty">الان محصولی برای نمایش نیست. فهرست هر چند دقیقه از فروشگاه‌ها به‌روز می‌شود.
+                        <p
+                            class="mt-6 mb-0 p-5 text-stone-700 dark:text-stone-300 border border-dashed border-stone-300 dark:border-stone-700 rounded-md">
+                            الان محصولی برای نمایش نیست. فهرست هر چند دقیقه از فروشگاه‌ها به‌روز می‌شود.
                         </p>
                     @endif
                 </section>
 
-                <footer class="colophon">
+                <footer class="mt-10 pt-4 text-stone-500 dark:text-stone-400 text-[0.8rem] leading-[1.9]">
                     قیمت‌ها از سایت فروشگاه‌ها خوانده می‌شوند و ممکن است با قیمت لحظه خرید کمی فرق داشته باشند.
                     خرید در سایت خود فروشگاه انجام می‌شود.
                 </footer>
             </main>
 
-            <aside class="col-12 col-xl-2 order-2 order-xl-3" aria-label="تبلیغات">
-                <div class="ad-slot" data-ad-slot="side-2"></div>
+            <aside class="order-2 xl:order-3 xl:col-span-2" aria-label="تبلیغات">
+                <div data-ad-slot="side-2"></div>
             </aside>
         </div>
     </div>
-
-    <script>
-        window.__HOME__ = {
-            chartSeries: @json($chartSeries),
-            sourceMeta: @json($sourceMeta),
-        };
-    </script>
-
-    <script type="module">
-        const {
-            chartSeries,
-            sourceMeta
-        } = window.__HOME__;
-
-        const faNumber = new Intl.NumberFormat('fa-IR');
-        const formatPrice = (value) => faNumber.format(Math.round(value));
-        const toPersianDigits = (text) => String(text).replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹' [digit]);
-        // Tokens are color-mix() expressions; paint one pixel to get a plain rgba() canvas can use.
-        const probe = document.createElement('span');
-        probe.hidden = true;
-        document.body.appendChild(probe);
-        const pixel = document.createElement('canvas').getContext('2d', {
-            willReadFrequently: true
-        });
-        const token = (name) => {
-            probe.style.color = `var(${name})`;
-            pixel.clearRect(0, 0, 1, 1);
-            pixel.fillStyle = getComputedStyle(probe).color;
-            pixel.fillRect(0, 0, 1, 1);
-            const [red, green, blue, alpha] = pixel.getImageData(0, 0, 1, 1).data;
-            return `rgba(${red}, ${green}, ${blue}, ${(alpha / 255).toFixed(2)})`;
-        };
-        const fontFamily = '"Vazirmatn Variable", sans-serif';
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        const buildChartData = (series) => {
-            const times = new Set();
-            series.forEach((item) => {
-                (item.prices || []).forEach((price) => {
-                    const time = (price.created_at || '').slice(11, 16);
-                    if (time) {
-                        times.add(time);
-                    }
-                });
-            });
-            const labels = Array.from(times).sort();
-
-            const datasets = series.map((item) => {
-                const priceByTime = {};
-                (item.prices || []).forEach((price) => {
-                    const time = (price.created_at || '').slice(11, 16);
-                    if (time) {
-                        priceByTime[time] = price.price / 1000;
-                    }
-                });
-                const meta = sourceMeta[item.source] || {};
-                const color = meta.color || token('--text-2');
-
-                return {
-                    source: item.source,
-                    label: meta.trans || item.source,
-                    data: labels.map((time) => (time in priceByTime ? priceByTime[time] : null)),
-                    baseColor: color,
-                    borderColor: color,
-                    backgroundColor: color,
-                    borderWidth: 2,
-                    pointRadius: 0,
-                    pointHoverRadius: 4,
-                    tension: 0.25,
-                    fill: false,
-                    spanGaps: true,
-                };
-            });
-
-            return {
-                labels,
-                datasets
-            };
-        };
-
-        const canvas = document.getElementById('price-chart');
-        let chart = null;
-
-        if (canvas && chartSeries.length) {
-            const tickColor = token('--text-3');
-            const gridColor = token('--line-faint');
-
-            chart = new window.Chart(canvas.getContext('2d'), {
-                type: 'line',
-                data: buildChartData(chartSeries),
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: reduceMotion ? false : {
-                        duration: 700,
-                        easing: 'easeOutExpo'
-                    },
-                    layout: {
-                        padding: {
-                            top: 8,
-                            right: 4,
-                            bottom: 0,
-                            left: 4
-                        }
-                    },
-                    interaction: {
-                        mode: 'index',
-                        intersect: false
-                    },
-                    plugins: {
-                        legend: {
-                            display: false
-                        },
-                        tooltip: {
-                            rtl: true,
-                            textDirection: 'rtl',
-                            backgroundColor: token('--surface-hover'),
-                            borderColor: token('--line'),
-                            borderWidth: 1,
-                            titleColor: token('--text'),
-                            bodyColor: token('--text-2'),
-                            padding: 10,
-                            boxPadding: 4,
-                            usePointStyle: true,
-                            titleFont: {
-                                family: fontFamily,
-                                size: 13,
-                                weight: '700'
-                            },
-                            bodyFont: {
-                                family: fontFamily,
-                                size: 13
-                            },
-                            itemSort: (a, b) => a.parsed.y - b.parsed.y,
-                            callbacks: {
-                                title: (items) => `ساعت ${toPersianDigits(items[0].label)}`,
-                                label: (context) =>
-                                    `${context.dataset.label}: ${formatPrice(context.parsed.y * 1000)}`,
-                            },
-                        },
-                    },
-                    scales: {
-                        x: {
-                            grid: {
-                                display: false
-                            },
-                            border: {
-                                color: gridColor
-                            },
-                            ticks: {
-                                color: tickColor,
-                                maxRotation: 0,
-                                autoSkip: true,
-                                maxTicksLimit: 6,
-                                font: {
-                                    family: fontFamily,
-                                    size: 12
-                                },
-                                callback(value) {
-                                    return toPersianDigits(this.getLabelForValue(value));
-                                },
-                            },
-                        },
-                        y: {
-                            position: 'right',
-                            beginAtZero: false,
-                            grace: '8%',
-                            border: {
-                                display: false
-                            },
-                            grid: {
-                                color: gridColor
-                            },
-                            title: {
-                                display: true,
-                                text: 'هزار تومان',
-                                color: tickColor,
-                                font: {
-                                    family: fontFamily,
-                                    size: 11
-                                }
-                            },
-                            ticks: {
-                                color: tickColor,
-                                maxTicksLimit: 5,
-                                font: {
-                                    family: fontFamily,
-                                    size: 12
-                                },
-                                callback: (value) => formatPrice(value),
-                            },
-                        },
-                    },
-                },
-            });
-        }
-
-        // Chart.js paints to canvas, so CSS theme tokens must be copied in by hand on every switch.
-        const applyChartTheme = () => {
-            if (!chart) {
-                return;
-            }
-            const tickColor = token('--text-3');
-            const gridColor = token('--line-faint');
-            const {
-                tooltip
-            } = chart.options.plugins;
-            tooltip.backgroundColor = token('--surface-raised');
-            tooltip.borderColor = token('--line');
-            tooltip.titleColor = token('--text');
-            tooltip.bodyColor = token('--text-2');
-            chart.options.scales.x.border.color = gridColor;
-            chart.options.scales.x.ticks.color = tickColor;
-            chart.options.scales.y.grid.color = gridColor;
-            chart.options.scales.y.ticks.color = tickColor;
-            chart.options.scales.y.title.color = tickColor;
-            chart.update('none');
-        };
-        const root = document.documentElement;
-        const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-        const appearanceButton = document.getElementById('appearance-button');
-        const appearancePanel = document.getElementById('appearance-panel');
-        const savePreference = (key, value) => {
-            try {
-                localStorage.setItem(key, value);
-            } catch (error) {
-                // Private mode can block storage; the choice still applies for this visit.
-            }
-        };
-
-        const applyAppearance = () => {
-            const mode = root.dataset.themeMode;
-            root.dataset.theme = mode === 'auto' ? (systemDark.matches ? 'dark' : 'light') : mode;
-            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', token('--surface'));
-            applyChartTheme();
-        };
-
-        document.querySelectorAll('input[name="theme-mode"]').forEach((input) => {
-            input.checked = input.value === root.dataset.themeMode;
-            input.addEventListener('change', () => {
-                root.dataset.themeMode = input.value;
-                savePreference('theme', input.value);
-                applyAppearance();
-            });
-        });
-
-        document.querySelectorAll('input[name="theme-accent"]').forEach((input) => {
-            input.checked = input.value === root.dataset.accent;
-            input.addEventListener('change', () => {
-                root.dataset.accent = input.value;
-                savePreference('accent', input.value);
-                applyAppearance();
-            });
-        });
-
-        systemDark.addEventListener('change', () => root.dataset.themeMode === 'auto' && applyAppearance());
-        applyAppearance();
-
-        const setPanelOpen = (isOpen) => {
-            appearancePanel.hidden = !isOpen;
-            appearanceButton.setAttribute('aria-expanded', String(isOpen));
-            if (isOpen) {
-                appearancePanel.querySelector('input:checked')?.focus();
-            }
-        };
-        appearanceButton.addEventListener('click', () => setPanelOpen(appearancePanel.hidden));
-        document.addEventListener('click', (event) => {
-            if (!appearancePanel.hidden && !event.target.closest('.appearance')) {
-                setPanelOpen(false);
-            }
-        });
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && !appearancePanel.hidden) {
-                setPanelOpen(false);
-                appearanceButton.focus();
-            }
-        });
-
-        const datasetIndexOf = (source) => (chart ? chart.data.datasets.findIndex((dataset) => dataset.source === source) :
-            -1);
-
-        const emphasize = (activeIndex) => {
-            chart.data.datasets.forEach((dataset, index) => {
-                const isActive = activeIndex === null || index === activeIndex;
-                dataset.borderWidth = activeIndex !== null && isActive ? 3.5 : 2;
-                dataset.borderColor = isActive ? dataset.baseColor : `${dataset.baseColor}30`;
-            });
-            chart.update('none');
-        };
-
-        document.querySelectorAll('.board-row').forEach((row) => {
-            const index = datasetIndexOf(row.dataset.source);
-            if (index === -1) {
-                row.disabled = true;
-                return;
-            }
-
-            row.addEventListener('click', () => {
-                const isVisible = chart.isDatasetVisible(index);
-                chart.setDatasetVisibility(index, !isVisible);
-                row.setAttribute('aria-pressed', String(!isVisible));
-                emphasize(null);
-                chart.update();
-            });
-
-            const highlight = () => chart.isDatasetVisible(index) && emphasize(index);
-            row.addEventListener('mouseenter', highlight);
-            row.addEventListener('focus', highlight);
-            row.addEventListener('mouseleave', () => emphasize(null));
-            row.addEventListener('blur', () => emphasize(null));
-        });
-
-        const groupChips = document.querySelectorAll('.group-chip');
-        const productLists = document.querySelectorAll('.products');
-
-        const showGroup = (groupKey) => {
-            groupChips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.group === groupKey)));
-            productLists.forEach((list) => {
-                list.hidden = list.dataset.group !== groupKey;
-            });
-        };
-
-        groupChips.forEach((chip) => chip.addEventListener('click', () => showGroup(chip.dataset.group)));
-    </script>
 @endsection
