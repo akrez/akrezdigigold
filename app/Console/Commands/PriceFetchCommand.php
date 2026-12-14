@@ -30,7 +30,7 @@ class PriceFetchCommand extends Command
             SourceEnum::TALASEA->name => TalaseaPriceService::class,
             // SourceEnum::MELLIGOLD->name => MelligoldPriceService::class,
             SourceEnum::MILLIGOLD->name => MilligoldPriceService::class,
-            SourceEnum::ECOGOLD->name => EcogoldPriceService::class,
+            // SourceEnum::ECOGOLD->name => EcogoldPriceService::class,
             SourceEnum::TGJU->name => TgjuPriceService::class,
             // SourceEnum::TECHNOGOLD->name => TechnogoldPriceService::class,
         ], $priceKey);

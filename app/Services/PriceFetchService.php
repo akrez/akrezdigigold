@@ -22,7 +22,7 @@ class PriceFetchService extends Service
 
     const CHARTS_CACHE_TTL = 59;
 
-    const CHARTS_CACHE_SUB_SECONDS = 3600;
+    const CHARTS_CACHE_SUB_SECONDS = 7200;
 
     public function fetch(array $serviceClassNames, ?string $priceKey): ?Price
     {
