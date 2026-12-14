@@ -6,6 +6,15 @@ use App\Enums\CaratEnum;
 use App\Enums\SourceEnum;
 use App\Http\Resources\PriceResource;
 use App\Models\Price;
+use App\Services\Prices\AbstractPriceService;
+use App\Services\Prices\DigikalaPriceService;
+use App\Services\Prices\EcogoldPriceService;
+use App\Services\Prices\MelligoldPriceService;
+use App\Services\Prices\MilligoldPriceService;
+use App\Services\Prices\TalaseaPriceService;
+use App\Services\Prices\TechnogoldPriceService;
+use App\Services\Prices\TgjuPriceService;
+use App\Services\Prices\WallgoldPriceService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
@@ -24,8 +33,30 @@ class PriceFetchService extends Service
 
     const CHARTS_CACHE_SUB_SECONDS = 7200;
 
-    public function fetch(array $serviceClassNames, ?string $priceKey): ?Price
+    /**
+     * @return array<string, class-string<AbstractPriceService>>
+     */
+    public function getPriceServices(): array
     {
+        return [
+            SourceEnum::DIGIKALA->name => DigikalaPriceService::class,
+            SourceEnum::WALLGOLD->name => WallgoldPriceService::class,
+            SourceEnum::TALASEA->name => TalaseaPriceService::class,
+            // SourceEnum::MELLIGOLD->name => MelligoldPriceService::class,
+            SourceEnum::MILLIGOLD->name => MilligoldPriceService::class,
+            // SourceEnum::ECOGOLD->name => EcogoldPriceService::class,
+            SourceEnum::TGJU->name => TgjuPriceService::class,
+            // SourceEnum::TECHNOGOLD->name => TechnogoldPriceService::class,
+        ];
+    }
+
+    /**
+     * @param  array<string, class-string<AbstractPriceService>>|null  $serviceClassNames
+     */
+    public function fetch(?string $priceKey = null): ?Price
+    {
+        $serviceClassNames = $this->getPriceServices();
+
         try {
             $responses = Http::pool(function (Pool $pool) use ($serviceClassNames) {
                 foreach ($serviceClassNames as $serviceClassName) {
@@ -88,6 +119,7 @@ class PriceFetchService extends Service
     {
         $result = [];
         $prices = Price::query()
+            ->whereIn('source', array_keys($this->getPriceServices()))
             ->where('created_at', '>=', now()->subSeconds($seconds))
             ->orderBy('created_at', 'ASC')
             ->get();

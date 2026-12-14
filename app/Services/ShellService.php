@@ -42,7 +42,7 @@ class ShellService extends Service
             ];
         }
 
-        $combinedOutput = trim($process->getOutput() . $process->getErrorOutput());
+        $combinedOutput = trim($process->getOutput().$process->getErrorOutput());
 
         return [
             'status' => 200,
@@ -58,7 +58,7 @@ class ShellService extends Service
     protected function getShellSecret(): string
     {
         $shellSecret = (string) config('app.shell_secret');
-        if (!$shellSecret) {
+        if (! $shellSecret) {
             throw new AccessDeniedHttpException;
         }
 
