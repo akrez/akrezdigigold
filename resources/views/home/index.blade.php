@@ -77,7 +77,12 @@
         ->values();
     $cheapestRow = $boardRows->first();
     $lastUpdate = $boardRows->pluck('time')->filter()->max();
-    $lastUpdateLabel = $lastUpdate ? $toPersianDigits(substr($lastUpdate, 11, 5)) : null;
+    $lastUpdateMinutes = $lastUpdate
+        ? max(0, (int) \Illuminate\Support\Carbon::parse($lastUpdate)->diffInMinutes(now()))
+        : null;
+    $lastUpdateLabel = $lastUpdateMinutes !== null
+        ? ($lastUpdateMinutes > 0 ? $toPersianDigits($lastUpdateMinutes) . ' دقیقه پیش' : 'کمتر از ۱ دقیقه پیش')
+        : null;
 
     // Product filters: product type (category + carat) first, then the stores selling it, cheapest first.
     $defaultGroupIndex = collect($groups)->search(
@@ -269,12 +274,10 @@
                     <div class="[&>div>iframe]:w-full!" id="ynpos-21948"></div>
                 </div>
 
-                <section
-                    class="relative p-[clamp(1.25rem,4vw,2rem)] max-sm:-mx-1 max-sm:px-[0.9rem] max-sm:py-[1.1rem] bg-linear-to-b from-white to-stone-50 dark:from-stone-900 dark:to-stone-950 border {{ $accentBorder }} rounded-[10px] shadow-[inset_0_0_0_5px_var(--color-white),inset_0_0_0_6px_rgb(120_113_108/0.16),0_24px_48px_-24px_rgb(0_0_0/0.35)] dark:shadow-[inset_0_0_0_5px_var(--color-stone-900),inset_0_0_0_6px_rgb(214_211_209/0.14),0_24px_48px_-24px_rgb(0_0_0/0.75)]"
-                    aria-labelledby="board-title">
+                <div
+                    class="relative p-[clamp(1.25rem,4vw,2rem)] max-sm:-mx-1 max-sm:px-[0.9rem] max-sm:py-[1.1rem] bg-linear-to-b from-white to-stone-50 dark:from-stone-900 dark:to-stone-950 border {{ $accentBorder }} rounded-[10px] shadow-[inset_0_0_0_5px_var(--color-white),inset_0_0_0_6px_rgb(120_113_108/0.16),0_24px_48px_-24px_rgb(0_0_0/0.35)] dark:shadow-[inset_0_0_0_5px_var(--color-stone-900),inset_0_0_0_6px_rgb(214_211_209/0.14),0_24px_48px_-24px_rgb(0_0_0/0.75)]">
 
-                    <header
-                        class="flex items-center justify-between gap-4 mb-3 max-sm:-mx-1 max-sm:px-[0.9rem] max-sm:py-[1.1rem]">
+                    <header class="flex flex-wrap items-center justify-between gap-3 mb-3">
                         <a class="inline-flex items-center gap-[0.6rem] text-stone-900 dark:text-stone-100 text-[1.25rem] font-extrabold no-underline focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px] focus-visible:rounded-md"
                             href="{{ url('/') }}">
                             <img src="/favicon/favicon-32x32.png" alt="" width="28" height="28">
@@ -344,36 +347,26 @@
                         </div>
                     </header>
 
-                    <div>
-                        <h1 id="board-title"
-                            class="m-0 mb-[0.35rem] text-stone-900 dark:text-stone-100 text-[clamp(1rem,2.6vw,1.3rem)] font-extrabold leading-[1.6]">
-                            قیمت لحظه‌ای طلای ۱۸ عیار و ارزان‌ترین محصولات</h1>
-                        <p class="m-0 text-stone-500 dark:text-stone-400 text-[0.9rem]">قیمت هر گرم طلای ۱۸ عیار در
-                            فروشگاه‌های آنلاین، کنار هم.</p>
-                    </div>
-
-                    @if ($cheapestRow)
-                        <div class="my-[0.8rem] pb-[0.8rem] border-b border-dashed {{ $accentBorder }}">
-                            <p class="flex items-baseline flex-wrap gap-[0.6rem] m-0">
-                                <span
-                                    class="text-stone-900 dark:text-stone-100 text-[1.8rem] font-extrabold leading-[1.1] tracking-[-0.01em] dark:[text-shadow:0_0_18px_rgb(255_255_255/0.18)]">{{ $formatToman($cheapestRow['price']) }}</span>
-                                <span class="{{ $accentText }} text-[1.1rem] font-bold">تومان</span>
-                            </p>
-                            <p
-                                class="flex items-center flex-wrap gap-[0.4rem] mt-2 mb-0 text-stone-700 dark:text-stone-300 text-[0.95rem]">
-                                ارزان‌ترین هر گرم ۱۸ عیار در
-                                <span class="inline-flex items-center gap-[0.35rem] {{ $accentText }} font-extrabold">
-                                    @if ($cheapestRow['favicon'])
-                                        <img class="rounded-full bg-white" src="{{ $cheapestRow['favicon'] }}"
-                                            alt="" width="20" height="20" loading="lazy"
-                                            onerror="this.remove()">
-                                    @endif
-                                    {{ $cheapestRow['label'] }}
-                                </span>
-                            </p>
+                    <section aria-labelledby="board-title">
+                        <div class="pb-3 mb-2 border-b border-dashed {{ $accentBorder }}">
+                            <h1 id="board-title"
+                                class="m-0 mb-[0.35rem] text-stone-900 dark:text-stone-100 text-[clamp(1rem,2.6vw,1.3rem)] font-extrabold leading-[1.6]">
+                                قیمت لحظه‌ای طلای ۱۸ عیار و ارزان‌ترین محصولات</h1>
+                            <p class="m-0 text-stone-500 dark:text-stone-400 text-[0.9rem]">قیمت هر گرم طلای ۱۸ عیار در
+                                فروشگاه‌های آنلاین، کنار هم.</p>
+                            @if ($cheapestRow && $lastUpdateLabel)
+                                <p class="inline-flex items-center gap-1.5 mt-2 mb-0 text-stone-500 dark:text-stone-400 text-[0.8rem]">
+                                    <span class="w-[7px] h-[7px] rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.18)]"
+                                        aria-hidden="true"></span>
+                                    <span>آخرین به‌روزرسانی:</span>
+                                    <time datetime="{{ str_replace(' ', 'T', $lastUpdate) }}"
+                                        class="text-stone-700 dark:text-stone-300 font-bold">{{ $lastUpdateLabel }}</time>
+                                </p>
+                            @endif
                         </div>
 
-                        <ol class="m-0 p-0 list-none" aria-label="قیمت هر گرم در هر فروشگاه">
+                        @if ($cheapestRow)
+                            <ol class="m-0 p-0 list-none" aria-label="قیمت هر گرم در هر فروشگاه">
                             @foreach ($boardRows as $row)
                                 <li>
                                     <button type="button"
@@ -433,14 +426,14 @@
                             class="mt-6 mb-0 p-5 text-stone-700 dark:text-stone-300 border border-dashed border-stone-300 dark:border-stone-700 rounded-md">
                             قیمت امروز هنوز از فروشگاه‌ها خوانده نشده است. چند دقیقه دیگر دوباره سر بزنید.</p>
                     @endif
-                </section>
+                    </section>
 
-                <section class="mt-12" aria-labelledby="products-title">
-                    <h2 id="products-title" class="m-0 mb-4 text-stone-900 dark:text-stone-100 text-[1.2rem] font-extrabold">
-                        ارزان‌ترین محصولات طلا</h2>
+                    <section class="mt-12 pt-8 border-t border-dashed {{ $accentBorder }}" aria-labelledby="products-title">
+                        <h2 id="products-title" class="m-0 mb-4 text-stone-900 dark:text-stone-100 text-[1.2rem] font-extrabold">
+                            ارزان‌ترین محصولات طلا</h2>
 
-                    @if (count($groups))
-                        <div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="سورس، دسته‌بندی و عیار">
+                        @if (count($groups))
+                            <div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="سورس، دسته‌بندی و عیار">
                             @foreach ($productTypes as $type)
                                 @foreach ($type['stores'] as $store)
                                     <button type="button"
@@ -465,10 +458,6 @@
                                 @endforeach
                             @endforeach
                         </div>
-
-                        <p class="mt-1 mb-4 text-stone-500 dark:text-stone-400 text-[0.8rem]">
-                            قیمت‌ها به تومان است.
-                        </p>
 
                         @foreach ($groups as $group)
                             @php $key = $groupKey($group); @endphp
@@ -514,11 +503,15 @@
                                                     class="{{ $isBest ? $accentText : 'text-stone-900 dark:text-stone-100' }} text-[1.05rem] font-extrabold whitespace-nowrap tabular-nums"><small
                                                         class="text-stone-500 dark:text-stone-400 text-[0.72rem] font-medium">
                                                         هر گرم
-                                                    </small>{{ $toPersianDigits($variant['ppgf']) }}</span>
+                                                    </small>{{ $toPersianDigits($variant['ppgf']) }}<small
+                                                        class="text-stone-500 dark:text-stone-400 text-[0.72rem] font-medium">
+                                                        تومان</small></span>
                                                 <span
-                                                    class="text-stone-500 dark:text-stone-400 text-[0.78rem] whitespace-nowrap"><small>
+                                                    class="text-stone-700 dark:text-stone-300 text-[0.78rem] font-extrabold whitespace-nowrap tabular-nums"><small
+                                                        class="text-stone-500 dark:text-stone-400 font-medium">
                                                         قیمت کل
-                                                    </small>{{ $toPersianDigits($variant['prcf']) }}</span>
+                                                    </small>{{ $toPersianDigits($variant['prcf']) }}<small
+                                                        class="text-stone-500 dark:text-stone-400 font-medium"> تومان</small></span>
                                             </span>
                                         </a>
                                     </li>
@@ -531,12 +524,13 @@
                             الان محصولی برای نمایش نیست. فهرست هر چند دقیقه از فروشگاه‌ها به‌روز می‌شود.
                         </p>
                     @endif
-                </section>
+                    </section>
 
-                <footer class="mt-10 pt-4 text-stone-500 dark:text-stone-400 text-[0.8rem] leading-[1.9]">
-                    قیمت‌ها از سایت فروشگاه‌ها خوانده می‌شوند و ممکن است با قیمت لحظه خرید کمی فرق داشته باشند.
-                    خرید در سایت خود فروشگاه انجام می‌شود.
-                </footer>
+                    <footer class="mt-8 pt-4 text-stone-500 dark:text-stone-400 text-[0.8rem] leading-[1.9]">
+                        قیمت‌ها از سایت فروشگاه‌ها خوانده می‌شوند و ممکن است با قیمت لحظه خرید کمی فرق داشته باشند.
+                        خرید در سایت خود فروشگاه انجام می‌شود.
+                    </footer>
+                </div>
             </main>
 
             <aside class="order-2 xl:order-3 xl:col-span-2" aria-label="تبلیغات">
