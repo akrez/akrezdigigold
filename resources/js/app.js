@@ -56,7 +56,7 @@ const PALETTE_CLASSES = {
     text3: "text-stone-500 dark:text-stone-400",
 };
 
-const buildChartData = (series, sourceMeta, fallbackColor) => {
+const buildChartData = (series, sourceMeta, fallbackColor, hiddenSources = new Set()) => {
     const times = new Set();
     series.forEach((item) => {
         (item.prices || []).forEach((price) => {
@@ -93,6 +93,7 @@ const buildChartData = (series, sourceMeta, fallbackColor) => {
             tension: 0.25,
             fill: false,
             spanGaps: true,
+            hidden: hiddenSources.has(item.source),
         };
     });
 
@@ -104,9 +105,13 @@ Alpine.data("goldBoard", () => {
         chartSeries: [],
         sourceMeta: {},
         defaultGroupKey: null,
+        hiddenSources: ["TGJU"],
     };
     const chartSeries = Array.isArray(homeData.chartSeries) ? homeData.chartSeries : [];
     const sourceMeta = homeData.sourceMeta || {};
+    const hiddenSources = new Set(
+        Array.isArray(homeData.hiddenSources) ? homeData.hiddenSources : ["TGJU"],
+    );
     const fontFamily = '"Vazirmatn Variable", Tahoma, sans-serif';
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -120,7 +125,7 @@ Alpine.data("goldBoard", () => {
 
     const initialVisibleSources = {};
     chartSeries.forEach((item) => {
-        initialVisibleSources[item.source] = true;
+        initialVisibleSources[item.source] = !hiddenSources.has(item.source);
     });
 
     const emphasize = (activeIndex) => {
@@ -169,6 +174,7 @@ Alpine.data("goldBoard", () => {
                     chartSeries,
                     sourceMeta,
                     resolveColor(PALETTE_CLASSES.text2),
+                    hiddenSources,
                 ),
                 options: {
                     responsive: true,

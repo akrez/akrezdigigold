@@ -43,6 +43,7 @@
     $sourceMeta = collect($sources)
         ->map(fn(array $source): array => [...$source, 'color' => $legibleColor($source['color'])])
         ->keyBy('name');
+    $hiddenChartSources = [\App\Enums\SourceEnum::TGJU->name];
 
     $categoryLabel = function (string $category): string {
         $key = 'categories.' . $category;
@@ -263,6 +264,7 @@
             chartSeries: @json($chartSeries),
             sourceMeta: @json($sourceMeta),
             defaultGroupKey: @json($defaultGroupKey),
+            hiddenSources: @json($hiddenChartSources),
         };
     </script>
 
@@ -379,7 +381,8 @@
                                         <button type="button"
                                             class="group flex items-center gap-3 w-full min-h-[52px] px-3 py-2 max-sm:flex-wrap max-sm:gap-y-[0.1rem] max-sm:px-[0.4rem] text-inherit text-start bg-transparent border-0 rounded-md cursor-pointer disabled:cursor-default transition-colors duration-200 ease-out motion-reduce:transition-none hover:bg-stone-100 dark:hover:bg-stone-800/80 focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
                                             style="--source-color: {{ $row['color'] }};"
-                                            data-source="{{ $row['source'] }}" aria-pressed="true"
+                                            data-source="{{ $row['source'] }}"
+                                            aria-pressed="{{ in_array($row['source'], $hiddenChartSources, true) ? 'false' : 'true' }}"
                                             :aria-pressed="String(isSourceVisible('{{ $row['source'] }}'))"
                                             :disabled="!hasChart('{{ $row['source'] }}')"
                                             @click="toggleSource('{{ $row['source'] }}')"
