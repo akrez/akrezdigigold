@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'قیمت لحظه‌ای طلای ۱۸ عیار و ارزان‌ترین محصولات | اکرز دیجی گلد')
-@section('meta_description', 'مقایسه لحظه‌ای قیمت طلای ۱۸ عیار از دیجی‌کالا، اسنپ‌شاپ، وال‌گلد و دیگر فروشگاه‌های معتبر
+@section('meta_description',
+    'مقایسه لحظه‌ای قیمت طلای ۱۸ عیار از دیجی‌کالا، اسنپ‌شاپ، وال‌گلد و دیگر فروشگاه‌های معتبر
     و مشاهده ارزان‌ترین محصولات طلا بر اساس قیمت هر گرم.')
 @section('canonical', url('/'))
 
@@ -80,9 +81,12 @@
     $lastUpdateMinutes = $lastUpdate
         ? max(0, (int) \Illuminate\Support\Carbon::parse($lastUpdate)->diffInMinutes(now()))
         : null;
-    $lastUpdateLabel = $lastUpdateMinutes !== null
-        ? ($lastUpdateMinutes > 0 ? $toPersianDigits($lastUpdateMinutes) . ' دقیقه پیش' : 'کمتر از ۱ دقیقه پیش')
-        : null;
+    $lastUpdateLabel =
+        $lastUpdateMinutes !== null
+            ? ($lastUpdateMinutes > 0
+                ? $toPersianDigits($lastUpdateMinutes) . ' دقیقه پیش'
+                : 'کمتر از ۱ دقیقه پیش')
+            : null;
 
     // Product filters: product type (category + carat) first, then the stores selling it, cheapest first.
     $defaultGroupIndex = collect($groups)->search(
@@ -262,14 +266,15 @@
         };
     </script>
 
-    <div class="w-full px-3" x-data="goldBoard()">
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-x-6">
+    <div class="w-full px-3 pb-6 xl:pb-0" x-data="goldBoard()">
+        <div class="grid grid-cols-2 xl:grid-cols-12 gap-4 xl:gap-6 xl:max-w-none mx-auto">
 
-            <aside class="order-1 xl:order-1 xl:col-span-2" aria-label="تبلیغات">
-                <div data-ad-slot="side-1"></div>
+            <aside class="min-w-0 order-2 col-span-1 xl:order-1 xl:col-span-2 xl:pt-3 overflow-hidden" aria-label="تبلیغات">
+                <div class="w-full [&>div]:w-full [&>div>iframe]:w-full!" id="pos-article-display-124845"
+                    data-ad-slot="side-1"></div>
             </aside>
 
-            <main class="order-3 xl:order-2 xl:col-span-8 w-full max-w-[880px] mx-auto pb-10">
+            <main class="min-w-0 order-1 col-span-2 xl:order-2 xl:col-span-8 w-full mx-auto xl:pb-10">
                 <div class="mt-3">
                     <div class="[&>div>iframe]:w-full!" id="ynpos-21948"></div>
                 </div>
@@ -355,8 +360,10 @@
                             <p class="m-0 text-stone-500 dark:text-stone-400 text-[0.9rem]">قیمت هر گرم طلای ۱۸ عیار در
                                 فروشگاه‌های آنلاین، کنار هم.</p>
                             @if ($cheapestRow && $lastUpdateLabel)
-                                <p class="inline-flex items-center gap-1.5 mt-2 mb-0 text-stone-500 dark:text-stone-400 text-[0.8rem]">
-                                    <span class="w-[7px] h-[7px] rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.18)]"
+                                <p
+                                    class="inline-flex items-center gap-1.5 mt-2 mb-0 text-stone-500 dark:text-stone-400 text-[0.8rem]">
+                                    <span
+                                        class="w-[7px] h-[7px] rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.18)]"
                                         aria-hidden="true"></span>
                                     <span>آخرین به‌روزرسانی:</span>
                                     <time datetime="{{ str_replace(' ', 'T', $lastUpdate) }}"
@@ -367,163 +374,167 @@
 
                         @if ($cheapestRow)
                             <ol class="m-0 p-0 list-none" aria-label="قیمت هر گرم در هر فروشگاه">
-                            @foreach ($boardRows as $row)
-                                <li>
-                                    <button type="button"
-                                        class="group flex items-center gap-3 w-full min-h-[52px] px-3 py-2 max-sm:flex-wrap max-sm:gap-y-[0.1rem] max-sm:px-[0.4rem] text-inherit text-start bg-transparent border-0 rounded-md cursor-pointer disabled:cursor-default transition-colors duration-200 ease-out motion-reduce:transition-none hover:bg-stone-100 dark:hover:bg-stone-800/80 focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
-                                        style="--source-color: {{ $row['color'] }};"
-                                        data-source="{{ $row['source'] }}" aria-pressed="true"
-                                        :aria-pressed="String(isSourceVisible('{{ $row['source'] }}'))"
-                                        :disabled="!hasChart('{{ $row['source'] }}')"
-                                        @click="toggleSource('{{ $row['source'] }}')"
-                                        @mouseenter="highlightSource('{{ $row['source'] }}')"
-                                        @focus="highlightSource('{{ $row['source'] }}')"
-                                        @mouseleave="clearHighlight()" @blur="clearHighlight()"
-                                        aria-label="{{ $row['label'] }}، {{ $formatToman($row['price']) }} تومان؛ نمایش خط در نمودار">
-                                        <span
-                                            class="shrink-0 w-[18px] h-0 border-t-[3px] border-[var(--source-color)] transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:border-dashed group-aria-[pressed=false]:opacity-50"
-                                            aria-hidden="true"></span>
-                                        <span class="inline-flex items-center gap-2 min-w-0 max-sm:flex-auto">
-                                            @if ($row['favicon'])
-                                                <img class="shrink-0 rounded-full bg-white object-contain"
-                                                    src="{{ $row['favicon'] }}" alt="" width="22" height="22"
-                                                    loading="lazy" onerror="this.remove()">
+                                @foreach ($boardRows as $row)
+                                    <li>
+                                        <button type="button"
+                                            class="group flex items-center gap-3 w-full min-h-[52px] px-3 py-2 max-sm:flex-wrap max-sm:gap-y-[0.1rem] max-sm:px-[0.4rem] text-inherit text-start bg-transparent border-0 rounded-md cursor-pointer disabled:cursor-default transition-colors duration-200 ease-out motion-reduce:transition-none hover:bg-stone-100 dark:hover:bg-stone-800/80 focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
+                                            style="--source-color: {{ $row['color'] }};"
+                                            data-source="{{ $row['source'] }}" aria-pressed="true"
+                                            :aria-pressed="String(isSourceVisible('{{ $row['source'] }}'))"
+                                            :disabled="!hasChart('{{ $row['source'] }}')"
+                                            @click="toggleSource('{{ $row['source'] }}')"
+                                            @mouseenter="highlightSource('{{ $row['source'] }}')"
+                                            @focus="highlightSource('{{ $row['source'] }}')"
+                                            @mouseleave="clearHighlight()" @blur="clearHighlight()"
+                                            aria-label="{{ $row['label'] }}، {{ $formatToman($row['price']) }} تومان؛ نمایش خط در نمودار">
+                                            <span
+                                                class="shrink-0 w-[18px] h-0 border-t-[3px] border-[var(--source-color)] transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:border-dashed group-aria-[pressed=false]:opacity-50"
+                                                aria-hidden="true"></span>
+                                            <span class="inline-flex items-center gap-2 min-w-0 max-sm:flex-auto">
+                                                @if ($row['favicon'])
+                                                    <img class="shrink-0 rounded-full bg-white object-contain"
+                                                        src="{{ $row['favicon'] }}" alt="" width="22"
+                                                        height="22" loading="lazy" onerror="this.remove()">
+                                                @endif
+                                                <span
+                                                    class="text-stone-700 dark:text-stone-300 font-bold whitespace-nowrap transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:opacity-55">{{ $row['label'] }}</span>
+                                            </span>
+                                            <span
+                                                class="flex-auto min-w-4 self-center border-b-2 border-dotted border-stone-200 dark:border-stone-800 translate-y-1 max-sm:hidden"
+                                                aria-hidden="true"></span>
+                                            @if ($loop->first)
+                                                <span
+                                                    class="px-[0.55rem] py-[0.1rem] {{ $accentBadge }} text-[0.8rem] font-extrabold whitespace-nowrap rounded-full">ارزان‌ترین</span>
+                                            @else
+                                                <span
+                                                    class="text-stone-500 dark:text-stone-400 text-[0.8rem] whitespace-nowrap max-sm:order-5 max-sm:basis-full max-sm:ps-[calc(18px+0.75rem)]"><bdi
+                                                        dir="ltr">+{{ $formatToman($row['price'] - $cheapestRow['price']) }}</bdi></span>
                                             @endif
                                             <span
-                                                class="text-stone-700 dark:text-stone-300 font-bold whitespace-nowrap transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:opacity-55">{{ $row['label'] }}</span>
-                                        </span>
-                                        <span
-                                            class="flex-auto min-w-4 self-center border-b-2 border-dotted border-stone-200 dark:border-stone-800 translate-y-1 max-sm:hidden"
-                                            aria-hidden="true"></span>
-                                        @if ($loop->first)
-                                            <span
-                                                class="px-[0.55rem] py-[0.1rem] {{ $accentBadge }} text-[0.8rem] font-extrabold whitespace-nowrap rounded-full">ارزان‌ترین</span>
-                                        @else
-                                            <span
-                                                class="text-stone-500 dark:text-stone-400 text-[0.8rem] whitespace-nowrap max-sm:order-5 max-sm:basis-full max-sm:ps-[calc(18px+0.75rem)]"><bdi
-                                                    dir="ltr">+{{ $formatToman($row['price'] - $cheapestRow['price']) }}</bdi></span>
-                                        @endif
-                                        <span
-                                            class="min-w-[7.5ch] {{ $loop->first ? $accentText : 'text-stone-900 dark:text-stone-100' }} text-[1.05rem] font-extrabold text-end tabular-nums transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:opacity-55">{{ $formatToman($row['price']) }}</span>
-                                    </button>
-                                </li>
-                            @endforeach
-                        </ol>
+                                                class="min-w-[7.5ch] {{ $loop->first ? $accentText : 'text-stone-900 dark:text-stone-100' }} text-[1.05rem] font-extrabold text-end tabular-nums transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:opacity-55">{{ $formatToman($row['price']) }}</span>
+                                        </button>
+                                    </li>
+                                @endforeach
+                            </ol>
 
-                        <figure class="mt-[0.8rem] mb-0">
-                            <figcaption class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
-                                <span class="text-stone-900 dark:text-stone-100 font-extrabold">روند قیمت امروز</span>
-                                <span class="text-stone-500 dark:text-stone-400 text-[0.8rem]">برای پنهان یا نمایان کردن
-                                    خط هر فروشگاه، روی ردیفش در تابلو بزنید.</span>
-                            </figcaption>
-                            <div class="relative h-[clamp(220px,34vh,300px)]">
-                                <canvas id="price-chart" x-ref="priceChart" role="img"
-                                    aria-label="نمودار قیمت هر گرم طلای ۱۸ عیار در فروشگاه‌های مختلف"></canvas>
-                            </div>
-                        </figure>
-                    @else
-                        <p
-                            class="mt-6 mb-0 p-5 text-stone-700 dark:text-stone-300 border border-dashed border-stone-300 dark:border-stone-700 rounded-md">
-                            قیمت امروز هنوز از فروشگاه‌ها خوانده نشده است. چند دقیقه دیگر دوباره سر بزنید.</p>
-                    @endif
+                            <figure class="mt-[0.8rem] mb-0">
+                                <figcaption class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
+                                    <span class="text-stone-900 dark:text-stone-100 font-extrabold">روند قیمت امروز</span>
+                                    <span class="text-stone-500 dark:text-stone-400 text-[0.8rem]">برای پنهان یا نمایان
+                                        کردن
+                                        خط هر فروشگاه، روی ردیفش در تابلو بزنید.</span>
+                                </figcaption>
+                                <div class="relative h-[clamp(220px,34vh,300px)]">
+                                    <canvas id="price-chart" x-ref="priceChart" role="img"
+                                        aria-label="نمودار قیمت هر گرم طلای ۱۸ عیار در فروشگاه‌های مختلف"></canvas>
+                                </div>
+                            </figure>
+                        @else
+                            <p
+                                class="mt-6 mb-0 p-5 text-stone-700 dark:text-stone-300 border border-dashed border-stone-300 dark:border-stone-700 rounded-md">
+                                قیمت امروز هنوز از فروشگاه‌ها خوانده نشده است. چند دقیقه دیگر دوباره سر بزنید.</p>
+                        @endif
                     </section>
 
-                    <section class="mt-12 pt-8 border-t border-dashed {{ $accentBorder }}" aria-labelledby="products-title">
-                        <h2 id="products-title" class="m-0 mb-4 text-stone-900 dark:text-stone-100 text-[1.2rem] font-extrabold">
+                    <section class="mt-12 pt-8 border-t border-dashed {{ $accentBorder }}"
+                        aria-labelledby="products-title">
+                        <h2 id="products-title"
+                            class="m-0 mb-4 text-stone-900 dark:text-stone-100 text-[1.2rem] font-extrabold">
                             ارزان‌ترین محصولات طلا</h2>
 
                         @if (count($groups))
                             <div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="سورس، دسته‌بندی و عیار">
-                            @foreach ($productTypes as $type)
-                                @foreach ($type['stores'] as $store)
-                                    <button type="button"
-                                        class="group inline-flex items-center shrink-0 gap-[0.4rem] min-h-[44px] py-[0.45rem] ps-[0.45rem] pe-[0.95rem] text-stone-700 dark:text-stone-300 text-[0.9rem] font-bold whitespace-nowrap bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none hover:text-[var(--source-color)] hover:border-[var(--source-color)] aria-[pressed=true]:text-white aria-[pressed=true]:bg-[var(--source-color)] aria-[pressed=true]:border-[var(--source-color)] focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
-                                        style="--source-color: {{ $store['color'] }};"
-                                        data-group="{{ $store['groupKey'] }}" data-source="{{ $store['source'] }}"
-                                        aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}"
-                                        :aria-pressed="String(activeGroup === '{{ $store['groupKey'] }}')"
-                                        @click="selectGroup('{{ $store['groupKey'] }}')">
-                                        @if ($store['favicon'])
-                                            <img class="rounded-full bg-white" src="{{ $store['favicon'] }}"
-                                                alt="" width="33" height="33" loading="lazy"
-                                                onerror="this.remove()">
-                                        @endif
-                                        <span class="flex flex-col items-start leading-[1.25]">
-                                            <span class="font-extrabold">{{ $type['label'] }}</span>
-                                            <span
-                                                class="text-stone-500 dark:text-stone-400 text-[0.75rem] font-medium group-aria-[pressed=true]:text-white/85">{{ $type['carat'] }}
-                                                · {{ $store['label'] }}</span>
-                                        </span>
-                                    </button>
-                                @endforeach
-                            @endforeach
-                        </div>
-
-                        @foreach ($groups as $group)
-                            @php $key = $groupKey($group); @endphp
-                            <ol class="m-0 p-0 list-none border-t border-stone-200 dark:border-stone-800"
-                                data-group="{{ $key }}" @if ($key !== $defaultGroupKey) hidden @endif
-                                :hidden="activeGroup !== '{{ $key }}'">
-                                @php
-                                    // Cheapest gram first; variants without a per-gram price sink to the end.
-                                    $sortedVariants = collect($group['variants'])
-                                        ->sortBy(
-                                            fn(array $variant): int => (int) ($variant['ppgr'] ?? 0) ?: PHP_INT_MAX,
-                                        )
-                                        ->values();
-                                @endphp
-                                @foreach ($sortedVariants as $variant)
-                                    @php $isBest = $loop->first && !empty($variant['ppgr']); @endphp
-                                    <li>
-                                        <a class="group flex items-center gap-[0.9rem] px-2 py-[0.85rem] max-sm:flex-wrap max-sm:px-[0.15rem] text-inherit no-underline border-b border-stone-200 dark:border-stone-800 transition-colors duration-200 ease-out motion-reduce:transition-none hover:bg-white dark:hover:bg-stone-900 focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
-                                            href="{{ $variant['url'] }}" target="_blank" rel="noopener">
-                                            <span
-                                                class="shrink-0 w-16 h-16 max-sm:w-14 max-sm:h-14 overflow-hidden rounded-md {{ empty($variant['img']) ? 'bg-stone-100 dark:bg-stone-800' : 'bg-white' }} {{ $isBest ? 'ring-2 ' . $accentRing : 'ring-1 ring-stone-200 dark:ring-stone-800' }}">
-                                                @if (!empty($variant['img']))
-                                                    <img class="w-full h-full object-contain"
-                                                        src="{{ $variant['img'] }}" alt="" width="64"
-                                                        height="64" loading="lazy">
-                                                @endif
+                                @foreach ($productTypes as $type)
+                                    @foreach ($type['stores'] as $store)
+                                        <button type="button"
+                                            class="group inline-flex items-center shrink-0 gap-[0.4rem] min-h-[44px] py-[0.45rem] ps-[0.45rem] pe-[0.95rem] text-stone-700 dark:text-stone-300 text-[0.9rem] font-bold whitespace-nowrap bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none hover:text-[var(--source-color)] hover:border-[var(--source-color)] aria-[pressed=true]:text-white aria-[pressed=true]:bg-[var(--source-color)] aria-[pressed=true]:border-[var(--source-color)] focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
+                                            style="--source-color: {{ $store['color'] }};"
+                                            data-group="{{ $store['groupKey'] }}" data-source="{{ $store['source'] }}"
+                                            aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}"
+                                            :aria-pressed="String(activeGroup === '{{ $store['groupKey'] }}')"
+                                            @click="selectGroup('{{ $store['groupKey'] }}')">
+                                            @if ($store['favicon'])
+                                                <img class="rounded-full bg-white" src="{{ $store['favicon'] }}"
+                                                    alt="" width="33" height="33" loading="lazy"
+                                                    onerror="this.remove()">
+                                            @endif
+                                            <span class="flex flex-col items-start leading-[1.25]">
+                                                <span class="font-extrabold">{{ $type['label'] }}</span>
+                                                <span
+                                                    class="text-stone-500 dark:text-stone-400 text-[0.75rem] font-medium group-aria-[pressed=true]:text-white/85">{{ $type['carat'] }}
+                                                    · {{ $store['label'] }}</span>
                                             </span>
-                                            <span
-                                                class="flex flex-auto flex-col gap-[0.3rem] min-w-0 max-sm:basis-[calc(100%-56px-0.9rem)]">
+                                        </button>
+                                    @endforeach
+                                @endforeach
+                            </div>
+
+                            @foreach ($groups as $group)
+                                @php $key = $groupKey($group); @endphp
+                                <ol class="m-0 p-0 list-none border-t border-stone-200 dark:border-stone-800"
+                                    data-group="{{ $key }}" @if ($key !== $defaultGroupKey) hidden @endif
+                                    :hidden="activeGroup !== '{{ $key }}'">
+                                    @php
+                                        // Cheapest gram first; variants without a per-gram price sink to the end.
+                                        $sortedVariants = collect($group['variants'])
+                                            ->sortBy(
+                                                fn(array $variant): int => (int) ($variant['ppgr'] ?? 0) ?: PHP_INT_MAX,
+                                            )
+                                            ->values();
+                                    @endphp
+                                    @foreach ($sortedVariants as $variant)
+                                        @php $isBest = $loop->first && !empty($variant['ppgr']); @endphp
+                                        <li>
+                                            <a class="group flex items-center gap-[0.9rem] px-2 py-[0.85rem] max-sm:flex-wrap max-sm:px-[0.15rem] text-inherit no-underline border-b border-stone-200 dark:border-stone-800 transition-colors duration-200 ease-out motion-reduce:transition-none hover:bg-white dark:hover:bg-stone-900 focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
+                                                href="{{ $variant['url'] }}" target="_blank" rel="noopener">
                                                 <span
-                                                    class="line-clamp-2 text-stone-900 dark:text-stone-100 text-[0.92rem] font-semibold leading-[1.7] group-hover:underline group-hover:decoration-stone-400 dark:group-hover:decoration-stone-600 group-hover:underline-offset-[0.35em]">{{ $variant['ttl'] }}</span>
-                                                <span
-                                                    class="flex flex-wrap gap-x-[0.9rem] gap-y-[0.2rem] text-stone-500 dark:text-stone-400 text-[0.8rem]">
-                                                    <span>{{ $toPersianDigits($variant['siz']) }} گرم</span>
-                                                    @if (!empty($variant['sel']))
-                                                        <span>فروشنده: {{ $variant['sel'] }}</span>
+                                                    class="shrink-0 w-16 h-16 max-sm:w-14 max-sm:h-14 overflow-hidden rounded-md {{ empty($variant['img']) ? 'bg-stone-100 dark:bg-stone-800' : 'bg-white' }} {{ $isBest ? 'ring-2 ' . $accentRing : 'ring-1 ring-stone-200 dark:ring-stone-800' }}">
+                                                    @if (!empty($variant['img']))
+                                                        <img class="w-full h-full object-contain"
+                                                            src="{{ $variant['img'] }}" alt="" width="64"
+                                                            height="64" loading="lazy">
                                                     @endif
                                                 </span>
-                                            </span>
-                                            <span
-                                                class="flex shrink-0 flex-col items-end gap-[0.2rem] text-end max-sm:flex-row max-sm:items-baseline max-sm:justify-between max-sm:basis-full max-sm:ps-[calc(56px+0.9rem)]">
                                                 <span
-                                                    class="{{ $isBest ? $accentText : 'text-stone-900 dark:text-stone-100' }} text-[1.05rem] font-extrabold whitespace-nowrap tabular-nums"><small
-                                                        class="text-stone-500 dark:text-stone-400 text-[0.72rem] font-medium">
-                                                        هر گرم
-                                                    </small>{{ $toPersianDigits($variant['ppgf']) }}<small
-                                                        class="text-stone-500 dark:text-stone-400 text-[0.72rem] font-medium">
-                                                        تومان</small></span>
+                                                    class="flex flex-auto flex-col gap-[0.3rem] min-w-0 max-sm:basis-[calc(100%-56px-0.9rem)]">
+                                                    <span
+                                                        class="line-clamp-2 text-stone-900 dark:text-stone-100 text-[0.92rem] font-semibold leading-[1.7] group-hover:underline group-hover:decoration-stone-400 dark:group-hover:decoration-stone-600 group-hover:underline-offset-[0.35em]">{{ $variant['ttl'] }}</span>
+                                                    <span
+                                                        class="flex flex-wrap gap-x-[0.9rem] gap-y-[0.2rem] text-stone-500 dark:text-stone-400 text-[0.8rem]">
+                                                        <span>{{ $toPersianDigits($variant['siz']) }} گرم</span>
+                                                        @if (!empty($variant['sel']))
+                                                            <span>فروشنده: {{ $variant['sel'] }}</span>
+                                                        @endif
+                                                    </span>
+                                                </span>
                                                 <span
-                                                    class="text-stone-700 dark:text-stone-300 text-[0.78rem] font-extrabold whitespace-nowrap tabular-nums"><small
-                                                        class="text-stone-500 dark:text-stone-400 font-medium">
-                                                        قیمت کل
-                                                    </small>{{ $toPersianDigits($variant['prcf']) }}<small
-                                                        class="text-stone-500 dark:text-stone-400 font-medium"> تومان</small></span>
-                                            </span>
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ol>
-                        @endforeach
-                    @else
-                        <p
-                            class="mt-6 mb-0 p-5 text-stone-700 dark:text-stone-300 border border-dashed border-stone-300 dark:border-stone-700 rounded-md">
-                            الان محصولی برای نمایش نیست. فهرست هر چند دقیقه از فروشگاه‌ها به‌روز می‌شود.
-                        </p>
-                    @endif
+                                                    class="flex shrink-0 flex-col items-end gap-[0.2rem] text-end max-sm:flex-row max-sm:items-baseline max-sm:justify-between max-sm:basis-full max-sm:ps-[calc(56px+0.9rem)]">
+                                                    <span
+                                                        class="{{ $isBest ? $accentText : 'text-stone-900 dark:text-stone-100' }} text-[1.05rem] font-extrabold whitespace-nowrap tabular-nums"><small
+                                                            class="text-stone-500 dark:text-stone-400 text-[0.72rem] font-medium">
+                                                            هر گرم
+                                                        </small>{{ $toPersianDigits($variant['ppgf']) }}<small
+                                                            class="text-stone-500 dark:text-stone-400 text-[0.72rem] font-medium">
+                                                            تومان</small></span>
+                                                    <span
+                                                        class="text-stone-700 dark:text-stone-300 text-[0.78rem] font-extrabold whitespace-nowrap tabular-nums"><small
+                                                            class="text-stone-500 dark:text-stone-400 font-medium">
+                                                            قیمت کل
+                                                        </small>{{ $toPersianDigits($variant['prcf']) }}<small
+                                                            class="text-stone-500 dark:text-stone-400 font-medium">
+                                                            تومان</small></span>
+                                                </span>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ol>
+                            @endforeach
+                        @else
+                            <p
+                                class="mt-6 mb-0 p-5 text-stone-700 dark:text-stone-300 border border-dashed border-stone-300 dark:border-stone-700 rounded-md">
+                                الان محصولی برای نمایش نیست. فهرست هر چند دقیقه از فروشگاه‌ها به‌روز می‌شود.
+                            </p>
+                        @endif
                     </section>
 
                     <footer class="mt-8 pt-4 text-stone-500 dark:text-stone-400 text-[0.8rem] leading-[1.9]">
@@ -533,8 +544,10 @@
                 </div>
             </main>
 
-            <aside class="order-2 xl:order-3 xl:col-span-2" aria-label="تبلیغات">
-                <div data-ad-slot="side-2"></div>
+            <aside class="min-w-0 order-3 col-span-1 xl:order-3 xl:col-span-2 xl:pt-3 overflow-hidden"
+                aria-label="تبلیغات">
+                <div class="w-full [&>div]:w-full [&>div>iframe]:w-full!" id="pos-article-display-124655"
+                    data-ad-slot="side-2"></div>
             </aside>
         </div>
     </div>

@@ -10,3 +10,7 @@
 @theme {
     --font-sans: "Vazirmatn Variable", Tahoma, sans-serif;
 }
+
+.YN * {
+    font-family: var(--font-sans) !important;
+}
