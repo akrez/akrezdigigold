@@ -508,7 +508,7 @@
                                                     </span>
                                                 </span>
                                                 <span
-                                                    class="flex shrink-0 flex-col items-end gap-[0.2rem] text-end max-sm:flex-row max-sm:items-baseline max-sm:justify-between max-sm:basis-full max-sm:ps-[calc(56px+0.9rem)]">
+                                                    class="flex shrink-0 flex-col items-end gap-[0.2rem] text-end max-sm:basis-full max-sm:ps-[calc(56px+0.9rem)]">
                                                     <span
                                                         class="{{ $isBest ? $accentText : 'text-stone-900 dark:text-stone-100' }} text-[1.05rem] font-extrabold whitespace-nowrap tabular-nums"><small
                                                             class="text-stone-500 dark:text-stone-400 text-[0.72rem] font-medium">
