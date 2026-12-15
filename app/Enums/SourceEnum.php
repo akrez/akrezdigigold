@@ -8,6 +8,7 @@ enum SourceEnum
 
     case DIGIKALA;
     case SNAPSHOP;
+    case TAPSISHOP;
     case WALLGOLD;
     case TECHNOGOLD;
     case TALASEA;
@@ -21,6 +22,7 @@ enum SourceEnum
         return match ($this) {
             self::DIGIKALA => 'https://www.digikala.com/favicon.ico',
             self::SNAPSHOP => 'https://snappshop.ir/favicon.ico',
+            self::TAPSISHOP => 'https://tapsi.shop/favicon.ico',
             self::WALLGOLD => 'https://wallgold.ir/favicon.ico',
             self::TECHNOGOLD => 'https://technogold.gold/favicon.ico',
             self::TALASEA => 'https://talasea.ir/images/logos/logo192.png',
@@ -36,6 +38,7 @@ enum SourceEnum
         return match ($this) {
             self::DIGIKALA => '#EF4056',
             self::SNAPSHOP => '#00BFA5',
+            self::TAPSISHOP => '#FF5B35',
             self::WALLGOLD => '#D4AF37',
             self::TECHNOGOLD => '#1E40AF',
             self::TALASEA => '#00A896',

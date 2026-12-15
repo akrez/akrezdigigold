@@ -1,4 +1,5 @@
 {
+    "categories.1300055178696421376": "سکه، شمش و پلاک",
     "categories.bullion": "شمش طلا",
     "categories.bullion-pack": "پک شمش و پلاک طلا",
     "categories.gold-bullion": "شمش و پلاک طلا",
@@ -16,6 +17,7 @@
     "enums.SourceEnum.MILLIGOLD": "میلی‌گلد",
     "enums.SourceEnum.SNAPSHOP": "اسنپ‌شاپ",
     "enums.SourceEnum.TALASEA": "طلاسی",
+    "enums.SourceEnum.TAPSISHOP": "تپسی‌شاپ",
     "enums.SourceEnum.TECHNOGOLD": "تکنوگلد",
     "enums.SourceEnum.TGJU": "تی‌جی",
     "enums.SourceEnum.WALLGOLD": "وال‌گلد"

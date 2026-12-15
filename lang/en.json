@@ -1,10 +1,11 @@
 {
+    "categories.1300055178696421376": "Gold Coin, Bullion, Plaque",
     "categories.bullion": "Bullion",
     "categories.bullion-pack": "Bullion Pack",
-    "categories.gold-coin-bullion-molten-gold": "Gold Coin, Bullion, Molten Gold",
+    "categories.gold-bullion": "Gold Bullion",
     "categories.gold-coin-collection": "Gold Coin Collection",
-    "categories.melt-gold": "Melt Gold",
-    "categories.melted-gold-in-installments": "Melted Gold In Installments",
+    "categories.golden-sphere": "Golden Sphere",
+    "categories.molten-gold-collection": "Molten Gold Collection",
     "categories.parsian-gold-coin": "Parsian Gold Coin",
     "enums.CaratEnum.CARAT_18": "18 carat",
     "enums.CaratEnum.CARAT_24": "24 carat",
@@ -16,6 +17,7 @@
     "enums.SourceEnum.MILLIGOLD": "Milligold",
     "enums.SourceEnum.SNAPSHOP": "Snapshop",
     "enums.SourceEnum.TALASEA": "Talasea",
+    "enums.SourceEnum.TAPSISHOP": "Tapsishop",
     "enums.SourceEnum.TECHNOGOLD": "Technogold",
     "enums.SourceEnum.TGJU": "TGJU",
     "enums.SourceEnum.WALLGOLD": "Wallgold"

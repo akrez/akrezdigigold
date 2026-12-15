@@ -6,6 +6,7 @@ use App\Enums\SourceEnum;
 use App\Events\ScrapCompletedEvent;
 use App\Services\Scrapers\DigiKalaScraperService;
 use App\Services\Scrapers\SnappShopScraperService;
+use App\Services\Scrapers\TapsiShopScraperService;
 use Illuminate\Console\Command;
 
 class ScrapAnalyzeCommand extends Command
@@ -31,6 +32,7 @@ class ScrapAnalyzeCommand extends Command
         $scraperServiceClassName = match ($source) {
             SourceEnum::DIGIKALA->name => DigiKalaScraperService::class,
             SourceEnum::SNAPSHOP->name => SnappShopScraperService::class,
+            SourceEnum::TAPSISHOP->name => TapsiShopScraperService::class,
             default => null,
         };
         if (! $scraperServiceClassName) {
