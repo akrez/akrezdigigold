@@ -21,12 +21,7 @@ class ShellService extends Service
      */
     public function execute(string $secret, string $command): array
     {
-        $shellSecret = $this->getShellSecret();
-
-        if ($shellSecret && hash_equals($shellSecret, $secret)) {
-        } else {
-            throw new AccessDeniedHttpException;
-        }
+        $this->isAllowed($secret);
 
         try {
             $process = Process::fromShellCommandline($command);
@@ -55,10 +50,15 @@ class ShellService extends Service
         ];
     }
 
-    protected function getShellSecret(): string
+    protected function isAllowed(string $secret): string
     {
         $shellSecret = (string) config('app.shell_secret');
+
         if (! $shellSecret) {
+            throw new AccessDeniedHttpException;
+        }
+
+        if (! hash_equals($shellSecret, $secret)) {
             throw new AccessDeniedHttpException;
         }
 

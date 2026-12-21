@@ -383,4 +383,331 @@ Alpine.data("goldBoard", () => {
     };
 });
 
+const AUTH_TOKEN_KEY = "auth_token";
+const AUTH_EMAIL_KEY = "auth_email";
+const AUTH_NAME_KEY = "auth_name";
+
+window.__AUTH__ = {
+    token() {
+        try {
+            return localStorage.getItem(AUTH_TOKEN_KEY);
+        } catch {
+            return null;
+        }
+    },
+    email() {
+        try {
+            return localStorage.getItem(AUTH_EMAIL_KEY) || "";
+        } catch {
+            return "";
+        }
+    },
+    name() {
+        try {
+            return localStorage.getItem(AUTH_NAME_KEY) || "";
+        } catch {
+            return "";
+        }
+    },
+    store(token, email, name) {
+        try {
+            localStorage.setItem(AUTH_TOKEN_KEY, token);
+            localStorage.setItem(AUTH_EMAIL_KEY, email || "");
+            localStorage.setItem(AUTH_NAME_KEY, name || "");
+        } catch {
+            // Private mode can block storage; the visitor stays signed out.
+        }
+    },
+    clear() {
+        try {
+            localStorage.removeItem(AUTH_TOKEN_KEY);
+            localStorage.removeItem(AUTH_EMAIL_KEY);
+            localStorage.removeItem(AUTH_NAME_KEY);
+        } catch {}
+    },
+};
+
+Alpine.data("authMenu", () => ({
+    token: null,
+    email: "",
+    name: "",
+    busy: false,
+    profileOpen: false,
+    open: false,
+    step: "email",
+    error: "",
+    sent: "",
+    form: { email: "", code: "" },
+
+    get displayName() {
+        if (this.name) {
+            return this.name;
+        }
+        return this.email ? this.email.split("@")[0] : "";
+    },
+
+    get initial() {
+        const base = this.displayName;
+        return base ? base.charAt(0).toUpperCase() : "@";
+    },
+
+    init() {
+        this.token = window.__AUTH__.token();
+        this.email = window.__AUTH__.email();
+        this.name = window.__AUTH__.name();
+
+        if (this.token && !this.name) {
+            this.loadProfile();
+        }
+
+        // The emailed link lands on this page with the code and address.
+        const params = new URLSearchParams(window.location.search);
+        const code = (params.get("code") || "").trim();
+        const email = (params.get("email") || "").trim();
+
+        if (code.length === 6 && email) {
+            this.form.email = email;
+            this.form.code = code;
+            this.step = "code";
+            this.open = true;
+            this.cleanUrl();
+            this.verifyCode();
+        }
+    },
+
+    async loadProfile() {
+        try {
+            const response = await fetch("/api/auth/me", {
+                headers: {
+                    Accept: "application/json",
+                    Authorization: `Bearer ${this.token}`,
+                },
+            });
+
+            if (response.status === 401) {
+                this.clearAuth();
+                return;
+            }
+
+            const data = await response.json().catch(() => null);
+
+            if (data && (data.name || data.email)) {
+                this.name = data.name || "";
+                this.email = data.email || this.email;
+                window.__AUTH__.store(this.token, this.email, this.name);
+            }
+        } catch {
+            // Keep the cached profile when it cannot be refreshed.
+        }
+    },
+
+    clearAuth() {
+        window.__AUTH__.clear();
+        this.token = null;
+        this.email = "";
+        this.name = "";
+    },
+
+    toggleProfile() {
+        this.profileOpen = !this.profileOpen;
+        if (this.profileOpen) {
+            this.$nextTick(() => {
+                this.$refs.profilePanel?.querySelector("button")?.focus();
+            });
+        }
+    },
+
+    closeProfile(restoreFocus = false) {
+        if (!this.profileOpen) {
+            return;
+        }
+        this.profileOpen = false;
+        if (restoreFocus) {
+            this.$refs.profileButton?.focus();
+        }
+    },
+
+    cleanUrl() {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("code");
+        url.searchParams.delete("email");
+        window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+    },
+
+    openAuth() {
+        this.error = "";
+        this.sent = "";
+        this.step = "email";
+        this.form.email = this.form.email || this.email || "";
+        this.open = true;
+        this.$nextTick(() => this.$refs.emailInput?.focus());
+    },
+
+    closeAuth() {
+        if (this.busy) {
+            return;
+        }
+        this.open = false;
+        this.form.code = "";
+        this.error = "";
+    },
+
+    changeEmail() {
+        this.step = "email";
+        this.form.code = "";
+        this.error = "";
+        this.sent = "";
+        this.$nextTick(() => this.$refs.emailInput?.focus());
+    },
+
+    async requestCode() {
+        if (this.busy || !this.form.email) {
+            return;
+        }
+
+        this.busy = true;
+        this.error = "";
+        this.sent = "";
+
+        try {
+            const response = await fetch("/api/auth/code", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                },
+                body: JSON.stringify({ email: this.form.email }),
+            });
+
+            const data = await response.json().catch(() => null);
+
+            if (!response.ok) {
+                this.error =
+                    data?.errors?.email?.[0] ||
+                    data?.message ||
+                    `خطا در ارسال کد (${response.status})`;
+                return;
+            }
+
+            this.step = "code";
+            this.$nextTick(() => this.$refs.codeInput?.focus());
+        } catch {
+            this.error = "ارتباط با سرور برقرار نشد. دوباره تلاش کنید.";
+        } finally {
+            this.busy = false;
+        }
+    },
+
+    async resend() {
+        if (this.busy || !this.form.email) {
+            return;
+        }
+
+        this.busy = true;
+        this.error = "";
+        this.sent = "";
+
+        try {
+            const response = await fetch("/api/auth/code", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                },
+                body: JSON.stringify({ email: this.form.email }),
+            });
+
+            const data = await response.json().catch(() => null);
+
+            if (!response.ok) {
+                this.error =
+                    data?.errors?.email?.[0] ||
+                    data?.message ||
+                    `خطا در ارسال کد (${response.status})`;
+                return;
+            }
+
+            this.sent = data?.message || "کد دوباره ارسال شد.";
+        } catch {
+            this.error = "ارتباط با سرور برقرار نشد. دوباره تلاش کنید.";
+        } finally {
+            this.busy = false;
+        }
+    },
+
+    async verifyCode() {
+        if (this.busy || !this.form.email || this.form.code.length !== 6) {
+            return;
+        }
+
+        this.busy = true;
+        this.error = "";
+        this.sent = "";
+
+        try {
+            const response = await fetch("/api/auth/verify", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                },
+                body: JSON.stringify({
+                    email: this.form.email,
+                    code: this.form.code,
+                }),
+            });
+
+            const data = await response.json().catch(() => null);
+
+            if (!response.ok || !data?.token) {
+                this.error =
+                    data?.errors?.code?.[0] ||
+                    data?.errors?.email?.[0] ||
+                    data?.message ||
+                    `کد نامعتبر است (${response.status})`;
+                return;
+            }
+
+            window.__AUTH__.store(data.token, this.form.email, data.user?.name || "");
+            this.token = data.token;
+            this.email = this.form.email;
+            this.name = data.user?.name || this.name || "";
+            this.form.code = "";
+            this.open = false;
+        } catch {
+            this.error = "ارتباط با سرور برقرار نشد. دوباره تلاش کنید.";
+        } finally {
+            this.busy = false;
+        }
+    },
+
+    async logout() {
+        if (this.busy) {
+            return;
+        }
+
+        this.busy = true;
+        const token = this.token;
+
+        this.clearAuth();
+        this.profileOpen = false;
+
+        try {
+            if (token) {
+                await fetch("/api/auth/logout", {
+                    method: "POST",
+                    headers: {
+                        Accept: "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
+            }
+        } catch {
+            // The local session is cleared either way; the server token expires on its own.
+        }
+
+        this.busy = false;
+    },
+}));
+
 Alpine.start();

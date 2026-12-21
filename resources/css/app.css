@@ -14,3 +14,7 @@
 .YN * {
     font-family: var(--font-sans) !important;
 }
+
+[x-cloak] {
+    display: none !important;
+}

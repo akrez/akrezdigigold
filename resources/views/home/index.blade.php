@@ -250,6 +250,12 @@
         'emerald' => ['زمردی', 'bg-emerald-600', 'group-has-[:checked]:ring-emerald-600'],
         'lapis' => ['لاجوردی', 'bg-blue-600', 'group-has-[:checked]:ring-blue-600'],
     ];
+
+    // Shared field styles for the sign-in modal.
+    $inputClasses =
+        'w-full min-h-[46px] px-3 text-[0.95rem] text-stone-900 dark:text-stone-100 bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-md transition-colors duration-200 ease-out motion-reduce:transition-none focus:outline-none focus:border-amber-500/70 focus:ring-2 focus:ring-amber-500/40';
+    $buttonClasses =
+        'inline-flex items-center justify-center gap-2 min-h-[46px] px-4 text-white text-[0.95rem] font-extrabold cursor-pointer bg-amber-600 hover:bg-amber-700 disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]';
 @endphp
 
 @push('head')
@@ -291,6 +297,165 @@
                             <span>اکرز دیجی گلد</span>
                         </a>
                         <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2" x-data="authMenu()">
+                                <template x-if="token">
+                                    <div class="relative flex" @click.outside="closeProfile()"
+                                        @keydown.escape.window="closeProfile(true)">
+                                        <button type="button" x-ref="profileButton" @click="toggleProfile()"
+                                            class="inline-flex items-center gap-2 min-h-[38px] ps-1 pe-3 leading-none text-stone-700 dark:text-stone-300 text-[0.85rem] font-bold bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none {{ $accentInteractive }} focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
+                                            aria-label="حساب کاربری" aria-expanded="false"
+                                            :aria-expanded="String(profileOpen)" aria-controls="profile-panel">
+                                            <span class="inline-grid place-items-center w-7 h-7 text-[0.8rem] font-extrabold text-white bg-amber-600 rounded-full"
+                                                aria-hidden="true"><span class="leading-none translate-y-0.5"
+                                                    x-text="initial"></span></span>
+                                            <span class="flex items-center h-7 max-w-[8rem] truncate leading-none translate-y-0.5"
+                                                x-text="displayName"></span>
+                                        </button>
+
+                                        <div id="profile-panel" x-ref="profilePanel" x-cloak x-show="profileOpen"
+                                            x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
+                                            x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.98]"
+                                            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                            class="absolute top-[calc(100%+0.5rem)] end-0 z-30 w-[min(16rem,calc(100vw-2rem))] p-4 bg-white dark:bg-stone-900 border {{ $accentBorder }} rounded-xl shadow-2xl origin-top-left">
+                                            <div
+                                                class="flex flex-col gap-0.5 pb-3 mb-3 border-b border-dashed {{ $accentBorder }}">
+                                                <span class="text-stone-900 dark:text-stone-100 text-[0.9rem] font-extrabold truncate"
+                                                    x-text="displayName"></span>
+                                                <span class="text-stone-500 dark:text-stone-400 text-[0.78rem] truncate"
+                                                    dir="ltr" x-text="email"></span>
+                                            </div>
+                                            <button type="button" @click="logout()" :disabled="busy"
+                                                class="inline-flex items-center justify-center w-full min-h-[40px] px-3 text-rose-600 dark:text-rose-400 text-[0.85rem] font-bold bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-lg cursor-pointer disabled:opacity-60 transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-rose-600 focus-visible:outline-offset-[3px]">
+                                                خروج
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template x-if="!token">
+                                    <button type="button" @click="openAuth()"
+                                        class="inline-flex items-center min-h-[38px] px-4 text-white text-[0.85rem] font-bold bg-amber-600 hover:bg-amber-700 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]">
+                                        ورود
+                                    </button>
+                                </template>
+
+                                {{-- Sign-in modal; teleported to <body> so it can overlay the whole page. --}}
+                                <template x-teleport="body">
+                                    <div x-cloak x-show="open"
+                                        x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
+                                        x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                                        x-transition:leave="transition ease-in duration-150 motion-reduce:transition-none"
+                                        x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+                                        class="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog"
+                                        aria-modal="true" aria-labelledby="auth-modal-title"
+                                        @keydown.escape.window="closeAuth()">
+                                        <div class="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
+                                            @click="closeAuth()" aria-hidden="true"></div>
+
+                                        <div class="relative w-full max-w-[26rem] p-6 sm:p-7 bg-white dark:bg-stone-900 border {{ $accentBorder }} rounded-[10px] shadow-2xl"
+                                            @click.stop>
+                                            <button type="button" @click="closeAuth()"
+                                                class="absolute top-3 end-3 inline-grid place-items-center w-8 h-8 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 bg-transparent border-0 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
+                                                aria-label="بستن">
+                                                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                    aria-hidden="true">
+                                                    <path d="M6 6l12 12M18 6 6 18" />
+                                                </svg>
+                                            </button>
+
+                                            <div x-show="step === 'email'">
+                                                <h2 id="auth-modal-title"
+                                                    class="m-0 mb-2 text-stone-900 dark:text-stone-100 text-[1.15rem] font-extrabold">
+                                                    ورود به حساب</h2>
+                                                <p
+                                                    class="m-0 mb-5 text-stone-500 dark:text-stone-400 text-[0.88rem] leading-[1.9]">
+                                                    ایمیل خود را وارد کنید تا یک کد ورود برایتان بفرستیم. نیازی به رمز
+                                                    عبور نیست.</p>
+
+                                                <form class="flex flex-col gap-3" @submit.prevent="requestCode">
+                                                    <label class="flex flex-col gap-1.5">
+                                                        <span
+                                                            class="text-stone-700 dark:text-stone-300 text-[0.8rem] font-bold">ایمیل</span>
+                                                        <input class="{{ $inputClasses }}" type="email" dir="ltr"
+                                                            required autocomplete="email" inputmode="email"
+                                                            placeholder="you@example.com" x-model="form.email"
+                                                            x-ref="emailInput" :disabled="busy" autofocus>
+                                                    </label>
+
+                                                    <template x-if="error">
+                                                        <p class="m-0 text-rose-600 dark:text-rose-400 text-[0.82rem] leading-[1.8]"
+                                                            x-text="error" role="alert"></p>
+                                                    </template>
+
+                                                    <button class="{{ $buttonClasses }}" type="submit"
+                                                        :disabled="busy || !form.email">
+                                                        <span
+                                                            class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"
+                                                            x-show="busy" aria-hidden="true"></span>
+                                                        <span
+                                                            x-text="busy ? 'در حال ارسال…' : 'ارسال کد ورود'"></span>
+                                                    </button>
+                                                </form>
+                                            </div>
+
+                                            <div x-show="step === 'code'">
+                                                <h2 id="auth-code-title"
+                                                    class="m-0 mb-2 text-stone-900 dark:text-stone-100 text-[1.15rem] font-extrabold">
+                                                    کد ورود</h2>
+                                                <p
+                                                    class="m-0 mb-5 text-stone-500 dark:text-stone-400 text-[0.88rem] leading-[1.9]">
+                                                    کد ۶ رقمی ارسال‌شده به
+                                                    <bdi class="font-bold text-stone-700 dark:text-stone-300" dir="ltr"
+                                                        x-text="form.email"></bdi>
+                                                    را وارد کنید.</p>
+
+                                                <form class="flex flex-col gap-3" @submit.prevent="verifyCode">
+                                                    <label class="flex flex-col gap-1.5">
+                                                        <span
+                                                            class="text-stone-700 dark:text-stone-300 text-[0.8rem] font-bold">کد
+                                                            ۶ رقمی</span>
+                                                        <input class="{{ $inputClasses }} text-center text-[1.4rem] font-extrabold tracking-[0.5em]"
+                                                            type="text" dir="ltr" required
+                                                            autocomplete="one-time-code" inputmode="numeric"
+                                                            pattern="\d{6}" maxlength="6" placeholder="______"
+                                                            x-model="form.code" x-ref="codeInput" :disabled="busy">
+                                                    </label>
+
+                                                    <template x-if="error">
+                                                        <p class="m-0 text-rose-600 dark:text-rose-400 text-[0.82rem] leading-[1.8]"
+                                                            x-text="error" role="alert"></p>
+                                                    </template>
+
+                                                    <template x-if="sent">
+                                                        <p class="m-0 text-emerald-600 dark:text-emerald-400 text-[0.82rem] leading-[1.8]"
+                                                            x-text="sent" role="status"></p>
+                                                    </template>
+
+                                                    <button class="{{ $buttonClasses }}" type="submit"
+                                                        :disabled="busy || !form.email || form.code.length !== 6">
+                                                        <span
+                                                            class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"
+                                                            x-show="busy" aria-hidden="true"></span>
+                                                        <span x-text="busy ? 'در حال بررسی…' : 'ورود'"></span>
+                                                    </button>
+                                                </form>
+
+                                                <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
+                                                    <button type="button" @click="resend()"
+                                                        :disabled="busy || !form.email"
+                                                        class="text-stone-500 dark:text-stone-400 hover:text-amber-700 dark:hover:text-amber-300 text-[0.82rem] font-bold bg-transparent border-0 p-0 cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none disabled:opacity-60">
+                                                        ارسال دوباره کد
+                                                    </button>
+                                                    <button type="button" @click="changeEmail()"
+                                                        class="text-stone-500 dark:text-stone-400 hover:text-amber-700 dark:hover:text-amber-300 text-[0.82rem] font-bold bg-transparent border-0 p-0 cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none">
+                                                        تغییر ایمیل
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
                             <div class="relative" @click.outside="closeAppearance()"
                                 @keydown.escape.window="closeAppearance(true)">
                                 <button type="button" id="appearance-button" x-ref="appearanceButton"
