@@ -23,6 +23,7 @@
     "enums.CaratEnum.CARAT_900": "۹۰۰ عیار",
     "enums.CaratEnum.CARAT_9999": "۹۹۹٫۹ عیار",
     "enums.SourceEnum.DIGIKALA": "دیجی‌کالا",
+    "enums.SourceEnum.DIVAR": "دیوار",
     "enums.SourceEnum.ECOGOLD": "اکوگولد",
     "enums.SourceEnum.MELLIGOLD": "ملی‌گلد",
     "enums.SourceEnum.MILLIGOLD": "میلی‌گلد",

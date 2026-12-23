@@ -7,6 +7,7 @@ enum SourceEnum
     use Enum;
 
     case DIGIKALA;
+    case DIVAR;
     case SNAPSHOP;
     case TAPSISHOP;
     case WALLGOLD;
@@ -21,6 +22,7 @@ enum SourceEnum
     {
         return match ($this) {
             self::DIGIKALA => 'https://www.digikala.com/favicon.ico',
+            self::DIVAR => 'https://divar.ir/favicon.ico',
             self::SNAPSHOP => 'https://snappshop.ir/favicon.ico',
             self::TAPSISHOP => 'https://tapsi.shop/favicon.ico',
             self::WALLGOLD => 'https://wallgold.ir/favicon.ico',
@@ -37,6 +39,7 @@ enum SourceEnum
     {
         return match ($this) {
             self::DIGIKALA => '#EF4056',
+            self::DIVAR => '#A62626',
             self::SNAPSHOP => '#00BFA5',
             self::TAPSISHOP => '#FF5B35',
             self::WALLGOLD => '#D4AF37',

@@ -23,6 +23,7 @@
     "enums.CaratEnum.CARAT_900": "900 carat",
     "enums.CaratEnum.CARAT_9999": "999.9 carat",
     "enums.SourceEnum.DIGIKALA": "Digikala",
+    "enums.SourceEnum.DIVAR": "Divar",
     "enums.SourceEnum.ECOGOLD": "Ecogold",
     "enums.SourceEnum.MELLIGOLD": "Melligold",
     "enums.SourceEnum.MILLIGOLD": "Milligold",
