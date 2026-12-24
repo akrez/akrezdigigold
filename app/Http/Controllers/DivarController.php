@@ -34,8 +34,6 @@ class DivarController extends Controller
             }])
             ->findOrFail($id);
 
-        $maxMileage = (int) config('services.divar.max_mileage');
-
         $posts = [];
 
         foreach ($scrap->divarAds as $ad) {
@@ -53,7 +51,7 @@ class DivarController extends Controller
                 continue;
             }
 
-            if ($mileage === null || $mileage > $maxMileage || ! $year) {
+            if ($mileage === null || ! $year) {
                 continue;
             }
 

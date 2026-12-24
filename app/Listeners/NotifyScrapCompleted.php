@@ -20,6 +20,8 @@ class NotifyScrapCompleted implements ShouldQueue
 
     public function handle(ScrapCompletedEvent $event): void
     {
+        return; // Temporarily disabled
+
         $summary = $this->scrapService->getCheapestVariantsCache();
         $scrapSummary = $this->extractScrapSummary(
             $summary,

@@ -288,9 +288,9 @@
                 </div>
 
                 <div
-                    class="relative p-[clamp(1.25rem,4vw,2rem)] max-sm:-mx-1 max-sm:px-[0.9rem] max-sm:py-[1.1rem] bg-linear-to-b from-white to-stone-50 dark:from-stone-900 dark:to-stone-950 border {{ $accentBorder }} rounded-[10px] shadow-[inset_0_0_0_5px_var(--color-white),inset_0_0_0_6px_rgb(120_113_108/0.16),0_24px_48px_-24px_rgb(0_0_0/0.35)] dark:shadow-[inset_0_0_0_5px_var(--color-stone-900),inset_0_0_0_6px_rgb(214_211_209/0.14),0_24px_48px_-24px_rgb(0_0_0/0.75)]">
+                    class="relative px-[clamp(1.25rem,4vw,2rem)] py-[clamp(0.625rem,2vw,1rem)] max-sm:-mx-1 max-sm:px-[0.9rem] max-sm:py-[1.1rem] bg-linear-to-b from-white to-stone-50 dark:from-stone-900 dark:to-stone-950 border {{ $accentBorder }} rounded-[10px] shadow-[inset_0_0_0_5px_var(--color-white),inset_0_0_0_6px_rgb(120_113_108/0.16),0_24px_48px_-24px_rgb(0_0_0/0.35)] dark:shadow-[inset_0_0_0_5px_var(--color-stone-900),inset_0_0_0_6px_rgb(214_211_209/0.14),0_24px_48px_-24px_rgb(0_0_0/0.75)]">
 
-                    <header class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <header class="flex flex-wrap items-center justify-between gap-3 mb-0">
                         <a class="inline-flex items-center gap-[0.6rem] text-stone-900 dark:text-stone-100 text-[1.25rem] font-extrabold no-underline focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px] focus-visible:rounded-md"
                             href="{{ url('/') }}">
                             <img src="/favicon/favicon-32x32.png" alt="" width="28" height="28">
@@ -522,6 +522,10 @@
                             </div>
                         </div>
                     </header>
+                </div>
+
+                <div
+                    class="relative p-[clamp(1.25rem,4vw,2rem)] max-sm:-mx-1 max-sm:px-[0.9rem] max-sm:py-[1.1rem] bg-linear-to-b from-white to-stone-50 dark:from-stone-900 dark:to-stone-950 border {{ $accentBorder }} rounded-[10px] shadow-[inset_0_0_0_5px_var(--color-white),inset_0_0_0_6px_rgb(120_113_108/0.16),0_24px_48px_-24px_rgb(0_0_0/0.35)] dark:shadow-[inset_0_0_0_5px_var(--color-stone-900),inset_0_0_0_6px_rgb(214_211_209/0.14),0_24px_48px_-24px_rgb(0_0_0/0.75)]">
 
                     <section aria-labelledby="board-title">
                         <div class="pb-3 mb-2 border-b border-dashed {{ $accentBorder }}">
