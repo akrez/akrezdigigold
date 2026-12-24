@@ -39,10 +39,9 @@
             background: rgba(56,189,248,.12); color: var(--accent); font-size: 12px;
             border: 1px solid rgba(56,189,248,.3);
         }
-        .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin: 22px 0 20px; }
+        .card { --chart-h: 520px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin: 22px 0 20px; }
         .card h2 { margin: 0 0 4px; font-size: 17px; }
         .card .hint { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
-        .chart-box { position: relative; height: 520px; }
         .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
         .chip {
             cursor: pointer; user-select: none; border: 1px solid var(--border); background: var(--panel-2);
@@ -52,15 +51,39 @@
         .chip.off { opacity: .35; }
         .chip .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 6px; }
         .filter-row {
-            display: flex; flex-direction: column; align-items: stretch; gap: 8px;
-            margin-bottom: 12px; padding: 10px 14px; border: 1px solid var(--border);
-            border-radius: 12px; background: var(--panel-2); color: var(--muted); font-size: 13px;
+            padding: 10px 14px; border: 1px solid var(--border);
+            border-radius: 12px; background: var(--panel-2);
         }
-        .filter-row .filter-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        .filter-row .filter-title { font-size: 12px; }
-        .filter-row .filter-values { color: var(--text); font-size: 12px; }
-        .filter-row .filter-values b { color: var(--accent); font-weight: 700; }
-        .dual-range { position: relative; height: 28px; direction: rtl; }
+        .filter-title { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+        .filter-row .toolbar { margin-bottom: 0; }
+        .days-filter, .years-filter { margin: 0 0 14px; }
+        .chart-grid {
+            display: grid;
+            direction: ltr;
+            grid-template-columns: 76px minmax(0, 1fr);
+            grid-template-rows: var(--chart-h) auto;
+            gap: 10px 10px;
+            align-items: stretch;
+        }
+        .chart-box { position: relative; height: var(--chart-h); grid-column: 2; grid-row: 1; }
+        .price-filter {
+            grid-column: 1; grid-row: 1;
+            border: 1px solid var(--border);
+            border-radius: 12px; background: var(--panel-2);
+        }
+        .mileage-filter { grid-column: 2; grid-row: 2; }
+        .range-wrap { position: relative; padding-top: 22px; }
+        .range-wrap.vertical { padding: 14px 0; width: 100%; height: 100%; }
+        .dual-range { position: relative; height: 28px; direction: ltr; }
+        .range-wrap.vertical .dual-range {
+            position: absolute; top: 50%; left: 16px;
+            width: calc(var(--chart-h) - 28px); height: 28px;
+            transform: translate(-50%, -50%) rotate(-90deg);
+        }
+        .range-wrap.vertical .range-labels {
+            position: absolute; top: 13px; bottom: 13px; left: 0; right: 0;
+            pointer-events: none;
+        }
         .dual-range .range-track {
             position: absolute; top: 12px; left: 0; right: 0; height: 4px;
             border-radius: 999px; background: var(--border);
@@ -83,6 +106,15 @@
         }
         .dual-range input[type="range"]::-webkit-slider-runnable-track { background: transparent; }
         .dual-range input[type="range"]::-moz-range-track { background: transparent; }
+        .thumb-label {
+            position: absolute; top: 0; transform: translateX(-50%);
+            font-size: 11px; font-weight: 700; color: var(--accent);
+            white-space: nowrap; pointer-events: none; line-height: 1;
+        }
+        .range-wrap.vertical .thumb-label {
+            top: auto; left: auto; right: 5px; width: auto;
+            transform: translateY(-50%); text-align: right;
+        }
         .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
         .back {
             display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
@@ -101,7 +133,10 @@
         .tt-title { font-size: 11px; font-weight: 800; line-height: 1.5; color: var(--text); }
         .tt-meta { color: var(--muted); font-size: 10px; line-height: 1.5; }
         @media (max-width: 640px) {
-            .chart-box { height: 420px; }
+            .card { --chart-h: 420px; }
+            .chart-grid { grid-template-columns: 66px minmax(0, 1fr); }
+            .range-wrap.vertical .dual-range { left: 14px; width: calc(var(--chart-h) - 28px); }
+            .range-wrap.vertical .thumb-label { right: 4px; font-size: 10px; }
             .chart-tooltip { width: 140px; }
         }
     </style>
@@ -119,33 +154,44 @@
 
     <section class="card">
         <h2>نمودار قیمت و کارکرد</h2>
-        <p class="hint">عدد داخل هر نقطه تعداد روزهای گذشته از انتشار آگهی است (؟ = نامشخص). روی عدد کلیک کن تا آگهی باز شود.</p>
-        <div class="filter-row">
-            <div class="filter-head">
-                <span class="filter-title">فیلتر روزهای گذشته:</span>
-                <span class="filter-values" id="ageValues"></span>
-            </div>
-            <div class="dual-range">
-                <div class="range-track"><div class="range-fill" id="ageFill"></div></div>
-                <input type="range" id="ageMinRange" min="0" max="0" value="0" aria-label="حداقل روز">
-                <input type="range" id="ageMaxRange" min="0" max="0" value="0" aria-label="حداکثر روز">
-            </div>
+        <p class="hint">هر نقطه یک آگهی است: محور افقی کارکرد و محور عمودی قیمت. عددی که روی هر نقطه نوشته شده، تعداد روزهای گذشته از انتشار آگهی است (؟ = نامشخص). با کلیک روی هر نقطه، آگهی در دیوار باز می‌شود.</p>
+        <div class="filter-row days-filter">
+            <span class="filter-title">انتشار آگهی:</span>
+            <div class="toolbar" id="daysChips"></div>
         </div>
-        <div class="filter-row">
-            <div class="filter-head">
-                <span class="filter-title">فیلتر قیمت:</span>
-                <span class="filter-values" id="priceValues"></span>
-            </div>
-            <div class="dual-range">
-                <div class="range-track"><div class="range-fill" id="priceFill"></div></div>
-                <input type="range" id="priceMinRange" min="0" max="0" value="0" step="1" aria-label="حداقل قیمت">
-                <input type="range" id="priceMaxRange" min="0" max="0" value="0" step="1" aria-label="حداکثر قیمت">
-            </div>
+        <div class="filter-row years-filter">
+            <span class="filter-title">سال آگهی:</span>
+            <div class="toolbar" id="legend"></div>
         </div>
-        <div class="toolbar" id="legend"></div>
-        <div class="chart-box">
-            <canvas id="chart"></canvas>
-            <div id="chartTooltip" class="chart-tooltip" hidden></div>
+        <div class="chart-grid">
+            <div class="price-filter">
+                <div class="range-wrap vertical">
+                    <div class="dual-range">
+                        <div class="range-track"><div class="range-fill" id="priceFill"></div></div>
+                        <input type="range" id="priceMinRange" min="0" max="0" value="0" step="10" aria-label="حداقل قیمت">
+                        <input type="range" id="priceMaxRange" min="0" max="0" value="0" step="10" aria-label="حداکثر قیمت">
+                    </div>
+                    <div class="range-labels">
+                        <span class="thumb-label" id="priceMinValue"></span>
+                        <span class="thumb-label" id="priceMaxValue"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-box">
+                <canvas id="chart"></canvas>
+                <div id="chartTooltip" class="chart-tooltip" hidden></div>
+            </div>
+            <div class="filter-row mileage-filter">
+                <div class="range-wrap">
+                    <div class="dual-range">
+                        <div class="range-track"><div class="range-fill" id="mileageFill"></div></div>
+                        <input type="range" id="mileageMinRange" min="0" max="0" value="0" step="10" aria-label="حداقل کارکرد">
+                        <input type="range" id="mileageMaxRange" min="0" max="0" value="0" step="10" aria-label="حداکثر کارکرد">
+                    </div>
+                    <span class="thumb-label" id="mileageMinValue"></span>
+                    <span class="thumb-label" id="mileageMaxValue"></span>
+                </div>
+            </div>
         </div>
     </section>
 </div>
@@ -174,24 +220,53 @@ function daysSince(publishedAt) {
 
 posts.forEach(p => { p.days = daysSince(p.published_at); });
 
-const knownDays = posts.map(p => p.days).filter(d => d !== null && d !== undefined);
-const ageMaxDay = knownDays.length ? Math.max(...knownDays) : 0;
+const MILEAGE_DEFAULT_MAX = 400;
 
-const priceFloor = Math.floor(Math.min(...posts.map(p => p.price)));
-const priceCeil = Math.max(priceFloor + 1, Math.ceil(Math.max(...posts.map(p => p.price))));
+const mileageOf = p => p.mileage / 1000;
 
-let ageMin = 0;
-let ageMax = ageMaxDay;
-let priceMin = priceFloor;
-let priceMax = priceCeil;
+// Sliders snap to values that actually exist in the chart.
+const priceValues = [...new Set(posts.map(p => p.price))].sort((a, b) => a - b);
+const mileageValues = [...new Set(posts.map(p => mileageOf(p)))].sort((a, b) => a - b);
 
-const passesFilters = p => {
-    const ageOk = (ageMin === 0 && ageMax === ageMaxDay)
-        ? true
-        : (p.days !== null && p.days !== undefined && p.days >= ageMin && p.days <= ageMax);
+const priceDefaultMinIndex = 0;
+const priceDefaultMaxIndex = priceValues.length - 1;
+const mileageDefaultMinIndex = 0;
+let mileageDefaultMaxIndex = mileageValues.length - 1;
+while (mileageDefaultMaxIndex > 0 && mileageValues[mileageDefaultMaxIndex] > MILEAGE_DEFAULT_MAX) {
+    mileageDefaultMaxIndex--;
+}
 
-    return ageOk && p.price >= priceMin && p.price <= priceMax;
+let priceMin = priceValues[priceDefaultMinIndex];
+let priceMax = priceValues[priceDefaultMaxIndex];
+let mileageMin = mileageValues[mileageDefaultMinIndex];
+let mileageMax = mileageValues[mileageDefaultMaxIndex];
+
+const passesRangeFilters = p =>
+    p.price >= priceMin && p.price <= priceMax
+    && mileageOf(p) >= mileageMin && mileageOf(p) <= mileageMax;
+
+// Publish-age buckets: each button filters one disjoint window of elapsed days.
+const DAY_BUCKETS = [
+    { key: '0', label: 'امروز', test: d => d === 0 },
+    { key: '1', label: '۱ روز پیش', test: d => d === 1 },
+    { key: '2', label: '۲ روز پیش', test: d => d === 2 },
+    { key: '3', label: '۳ روز پیش', test: d => d === 3 },
+    { key: '4', label: '۴ روز پیش', test: d => d === 4 },
+    { key: '5', label: '۵ روز پیش', test: d => d === 5 },
+    { key: '6', label: '۶ روز پیش', test: d => d === 6 },
+    { key: '7', label: '۷ تا ۱۳ روز پیش', test: d => d >= 7 && d <= 13 },
+    { key: '14', label: '۱۴ تا ۲۹ روز پیش', test: d => d >= 14 && d <= 29 },
+    { key: '30', label: '۳۰ روز پیش و بیشتر', test: d => d >= 30 },
+];
+
+const activeBuckets = new Set(DAY_BUCKETS.map(bucket => bucket.key));
+
+const passesDaysFilter = p => {
+    if (p.days === null || p.days === undefined) return true;
+    return DAY_BUCKETS.some(bucket => activeBuckets.has(bucket.key) && bucket.test(p.days));
 };
+
+const passesFilters = p => passesRangeFilters(p) && passesDaysFilter(p);
 
 const years = [...new Set(posts.map(p => p.year))].sort((a, b) => a - b);
 const groups = years.map((year, i) => ({
@@ -403,6 +478,26 @@ function updateAxes() {
     chart.options.scales.y.max = yMax;
 }
 
+const daysChips = document.getElementById('daysChips');
+const dayChipButtons = [];
+DAY_BUCKETS.forEach(bucket => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.innerHTML = `${bucket.label} <span class="count"></span>`;
+    btn.onclick = () => {
+        if (activeBuckets.has(bucket.key)) {
+            activeBuckets.delete(bucket.key);
+            btn.classList.add('off');
+        } else {
+            activeBuckets.add(bucket.key);
+            btn.classList.remove('off');
+        }
+        applyFilters();
+    };
+    daysChips.appendChild(btn);
+    dayChipButtons.push(btn);
+});
+
 const legend = document.getElementById('legend');
 const legendButtons = [];
 groups.forEach((g, i) => {
@@ -424,14 +519,25 @@ function updateLegendCounts() {
     legendButtons.forEach((btn, i) => {
         btn.querySelector('.count').textContent = `(${datasets[i].data.length.toLocaleString('fa-IR')})`;
     });
+
+    dayChipButtons.forEach((btn, i) => {
+        const bucket = DAY_BUCKETS[i];
+        const count = posts.filter(p => passesRangeFilters(p) && bucket.test(p.days)).length;
+        btn.querySelector('.count').textContent = `(${count.toLocaleString('fa-IR')} آگهی)`;
+    });
 }
 
-function setupDualRange({ minEl, maxEl, fillEl, valuesEl, min, max, step, format, onChange }) {
-    minEl.min = maxEl.min = min;
-    minEl.max = maxEl.max = max;
-    minEl.step = maxEl.step = step;
-    minEl.value = min;
-    maxEl.value = max;
+function setupDualRange({ minEl, maxEl, fillEl, minLabelEl, maxLabelEl, orientation = 'horizontal', values = null, min, max, step = 1, initialMin, initialMax, onChange }) {
+    const indexed = Array.isArray(values);
+    const lo0 = indexed ? 0 : min;
+    const hi0 = indexed ? values.length - 1 : max;
+    const labelOf = indexed ? index => values[index] : value => value;
+
+    minEl.min = maxEl.min = lo0;
+    minEl.max = maxEl.max = hi0;
+    minEl.step = maxEl.step = indexed ? 1 : step;
+    minEl.value = initialMin ?? lo0;
+    maxEl.value = initialMax ?? hi0;
 
     function render() {
         let lo = Number(minEl.value);
@@ -447,15 +553,28 @@ function setupDualRange({ minEl, maxEl, fillEl, valuesEl, min, max, step, format
             }
         }
 
-        const span = (max - min) || 1;
-        fillEl.style.left = `${((max - hi) / span) * 100}%`;
-        fillEl.style.width = `${((hi - lo) / span) * 100}%`;
-        valuesEl.innerHTML = format(lo, hi);
+        const span = (hi0 - lo0) || 1;
+        const loPct = ((lo - lo0) / span) * 100;
+        const hiPct = ((hi - lo0) / span) * 100;
 
-        minEl.style.zIndex = lo >= max - step ? 5 : 1;
+        fillEl.style.left = `${loPct}%`;
+        fillEl.style.width = `${hiPct - loPct}%`;
+
+        minLabelEl.textContent = labelOf(lo).toLocaleString('fa-IR');
+        maxLabelEl.textContent = labelOf(hi).toLocaleString('fa-IR');
+
+        if (orientation === 'vertical') {
+            minLabelEl.style.top = `${100 - loPct}%`;
+            maxLabelEl.style.top = `${100 - hiPct}%`;
+        } else {
+            minLabelEl.style.left = `${loPct}%`;
+            maxLabelEl.style.left = `${hiPct}%`;
+        }
+
+        minEl.style.zIndex = lo >= hi0 - (indexed ? 1 : step) ? 5 : 1;
         maxEl.style.zIndex = 2;
 
-        onChange(lo, hi);
+        onChange(labelOf(lo), labelOf(hi));
     }
 
     minEl.addEventListener('input', render);
@@ -471,33 +590,34 @@ function applyFilters() {
 }
 
 setupDualRange({
-    minEl: document.getElementById('ageMinRange'),
-    maxEl: document.getElementById('ageMaxRange'),
-    fillEl: document.getElementById('ageFill'),
-    valuesEl: document.getElementById('ageValues'),
-    min: 0,
-    max: ageMaxDay,
-    step: 1,
-    format: (lo, hi) => `از <b>${hi.toLocaleString('fa-IR')}</b> تا <b>${lo.toLocaleString('fa-IR')}</b> روز`,
+    minEl: document.getElementById('priceMinRange'),
+    maxEl: document.getElementById('priceMaxRange'),
+    fillEl: document.getElementById('priceFill'),
+    minLabelEl: document.getElementById('priceMinValue'),
+    maxLabelEl: document.getElementById('priceMaxValue'),
+    orientation: 'vertical',
+    values: priceValues,
+    initialMin: priceDefaultMinIndex,
+    initialMax: priceDefaultMaxIndex,
     onChange: (lo, hi) => {
-        ageMin = lo;
-        ageMax = hi;
+        priceMin = lo;
+        priceMax = hi;
         applyFilters();
     },
 });
 
 setupDualRange({
-    minEl: document.getElementById('priceMinRange'),
-    maxEl: document.getElementById('priceMaxRange'),
-    fillEl: document.getElementById('priceFill'),
-    valuesEl: document.getElementById('priceValues'),
-    min: priceFloor,
-    max: priceCeil,
-    step: 1,
-    format: (lo, hi) => `از <b>${lo.toLocaleString('fa-IR')}</b> تا <b>${hi.toLocaleString('fa-IR')}</b> میلیون تومان`,
+    minEl: document.getElementById('mileageMinRange'),
+    maxEl: document.getElementById('mileageMaxRange'),
+    fillEl: document.getElementById('mileageFill'),
+    minLabelEl: document.getElementById('mileageMinValue'),
+    maxLabelEl: document.getElementById('mileageMaxValue'),
+    values: mileageValues,
+    initialMin: mileageDefaultMinIndex,
+    initialMax: mileageDefaultMaxIndex,
     onChange: (lo, hi) => {
-        priceMin = lo;
-        priceMax = hi;
+        mileageMin = lo;
+        mileageMax = hi;
         applyFilters();
     },
 });
