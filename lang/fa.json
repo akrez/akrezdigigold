@@ -22,6 +22,8 @@
     "enums.CaratEnum.CARAT_24": "۲۴ عیار",
     "enums.CaratEnum.CARAT_900": "۹۰۰ عیار",
     "enums.CaratEnum.CARAT_9999": "۹۹۹٫۹ عیار",
+    "enums.DivarCategoryEnum.CARS": "خودرو",
+    "enums.DivarCategoryEnum.MOTORCYCLES": "موتورسیکلت",
     "enums.SourceEnum.DIGIKALA": "دیجی‌کالا",
     "enums.SourceEnum.DIVAR": "دیوار",
     "enums.SourceEnum.ECOGOLD": "اکوگولد",

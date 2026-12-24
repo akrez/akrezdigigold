@@ -26,6 +26,7 @@ class HomeController extends Controller
         $html = Cache::remember($cacheKey, self::INDEX_CACHE_TTL, function (): string {
             $scrapService = app(ScrapAnalyzeService::class);
             $priceService = app(PriceFetchService::class);
+
             return view('home.index', [
                 'cheapest_variants' => $scrapService->getCheapestVariantsCache(),
                 'charts' => $priceService->getChartsCache(),

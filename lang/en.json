@@ -22,6 +22,8 @@
     "enums.CaratEnum.CARAT_24": "24 carat",
     "enums.CaratEnum.CARAT_900": "900 carat",
     "enums.CaratEnum.CARAT_9999": "999.9 carat",
+    "enums.DivarCategoryEnum.CARS": "Cars",
+    "enums.DivarCategoryEnum.MOTORCYCLES": "Motorcycles",
     "enums.SourceEnum.DIGIKALA": "Digikala",
     "enums.SourceEnum.DIVAR": "Divar",
     "enums.SourceEnum.ECOGOLD": "Ecogold",
