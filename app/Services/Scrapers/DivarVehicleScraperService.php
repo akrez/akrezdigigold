@@ -354,6 +354,7 @@ class DivarVehicleScraperService extends Service
                 [
                     'page' => $row['page'],
                     'divar_ad_detail_id' => $isDetailFetched ? $detail->id : null,
+                    'mileage_normalized' => $isDetailFetched ? $this->normalizeMileage($detail->mileage) : null,
                 ]
             );
         }

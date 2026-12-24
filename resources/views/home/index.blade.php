@@ -297,6 +297,10 @@
                             <span>اکرز دیجی گلد</span>
                         </a>
                         <div class="flex items-center gap-3">
+                            <a href="{{ route('divar.index') }}"
+                                class="inline-flex items-center min-h-[38px] px-4 text-stone-700 dark:text-stone-300 text-[0.85rem] font-bold bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-full no-underline transition-colors duration-200 ease-out motion-reduce:transition-none {{ $accentInteractive }} focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]">
+                                آمار دیوار
+                            </a>
                             <div class="flex items-center gap-2" x-data="authMenu()">
                                 <template x-if="token">
                                     <div class="relative flex" @click.outside="closeProfile()"

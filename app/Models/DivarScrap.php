@@ -46,4 +46,12 @@ class DivarScrap extends Model
     {
         return $this->hasMany(DivarAd::class);
     }
+
+    public function cityName(): string
+    {
+        $cities = config('services.divar.cities', []);
+        $city = $cities[$this->city_id] ?? null;
+
+        return $city[app()->getLocale()] ?? $city['fa'] ?? (string) $this->city_id;
+    }
 }

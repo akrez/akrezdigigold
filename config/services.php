@@ -59,6 +59,8 @@ return [
 
         'mileage_unit_multiplier' => (int) env('DIVAR_MILEAGE_UNIT_MULTIPLIER', 1000),
 
+        'max_mileage' => (int) env('DIVAR_MAX_MILEAGE', 200_000),
+
         /*
         |--------------------------------------------------------------------------
         | Divar cities
