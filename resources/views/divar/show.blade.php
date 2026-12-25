@@ -237,9 +237,9 @@ const DAY_BUCKETS = [
     { key: '4', label: '۴ روز پیش', test: d => d === 4 },
     { key: '5', label: '۵ روز پیش', test: d => d === 5 },
     { key: '6', label: '۶ روز پیش', test: d => d === 6 },
-    { key: '7', label: '۷ تا ۱۳ روز پیش', test: d => d >= 7 && d <= 13 },
-    { key: '14', label: '۱۴ تا ۲۹ روز پیش', test: d => d >= 14 && d <= 29 },
-    { key: '30', label: '۳۰ روز پیش و بیشتر', test: d => d >= 30 },
+    { key: '7', label: '۷ روز پیش', test: d => d === 7 },
+    { key: '8-14', label: '۸ تا ۱۴ روز پیش', test: d => d >= 8 && d <= 14 },
+    { key: '15', label: '۱۵ روز پیش و بیشتر', test: d => d >= 15 },
 ];
 
 const activeBuckets = new Set(DAY_BUCKETS.map(bucket => bucket.key));
@@ -272,7 +272,7 @@ const datasets = groups.map(g => ({
     pointHoverBorderWidth: 2,
     pointHoverBorderColor: g.color,
     pointHoverBackgroundColor: 'rgba(15,23,42,.9)',
-    pointHitRadius: 14,
+    pointHitRadius: 4,
     clip: false,
 }));
 
@@ -381,19 +381,9 @@ function showTooltip(p, anchorX, anchorY) {
     placeTooltip(anchorX, anchorY);
 }
 
-let tooltipTimer = null;
-let tooltipTarget = null;
-
 function hideTooltip() {
-    if (tooltipTimer) {
-        clearTimeout(tooltipTimer);
-        tooltipTimer = null;
-    }
-    tooltipTarget = null;
     tooltipEl.hidden = true;
 }
-
-const TOOLTIP_DELAY = 350;
 
 function externalTooltip(context) {
     const { tooltip } = context;
@@ -411,26 +401,7 @@ function externalTooltip(context) {
         return;
     }
 
-    if (tooltipTarget === p.token) {
-        return;
-    }
-
-    tooltipTarget = p.token;
-    tooltipEl.hidden = true;
-
-    if (tooltipTimer) {
-        clearTimeout(tooltipTimer);
-    }
-
-    tooltipTimer = setTimeout(() => {
-        tooltipTimer = null;
-
-        if (tooltipTarget !== p.token) {
-            return;
-        }
-
-        showTooltip(p, tooltip.caretX, tooltip.caretY);
-    }, TOOLTIP_DELAY);
+    showTooltip(p, tooltip.caretX, tooltip.caretY);
 }
 
 Chart.defaults.font.family = '"Vazirmatn Variable", Tahoma, sans-serif';
@@ -447,12 +418,14 @@ const chart = new Chart(ctx, {
         layout: { padding: 10 },
         scales: {
             x: {
+                title: { display: true, text: 'کارکرد (هزار کیلومتر)', color: '#94a3b8', font: { family: '"Vazirmatn Variable", Tahoma, sans-serif', size: 13 } },
                 grid: { color: 'rgba(148,163,184,.12)' },
                 ticks: { color: '#94a3b8', callback: v => v.toLocaleString('fa-IR') },
                 min: xMin,
                 max: xMax,
             },
             y: {
+                title: { display: true, text: 'قیمت (میلیون تومان)', color: '#94a3b8', font: { family: '"Vazirmatn Variable", Tahoma, sans-serif', size: 13 } },
                 grid: { color: 'rgba(148,163,184,.12)' },
                 ticks: { color: '#94a3b8', callback: v => v.toLocaleString('fa-IR') },
                 min: yMin,
@@ -567,7 +540,7 @@ function updateLegendCounts() {
 
     dayChipButtons.forEach((btn, i) => {
         const bucket = DAY_BUCKETS[i];
-        const count = posts.filter(p => passesRangeFilters(p) && bucket.test(p.days)).length;
+        const count = posts.filter(p => passesRangeFilters(p) && p.days !== null && p.days !== undefined && bucket.test(p.days)).length;
         btn.querySelector('.count').textContent = `(${count.toLocaleString('fa-IR')} آگهی)`;
     });
 }
