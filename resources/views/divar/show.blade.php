@@ -272,7 +272,7 @@ const datasets = groups.map(g => ({
     pointHoverBorderWidth: 2,
     pointHoverBorderColor: g.color,
     pointHoverBackgroundColor: 'rgba(15,23,42,.9)',
-    pointHitRadius: 4,
+    pointHitRadius: 6,
     clip: false,
 }));
 
