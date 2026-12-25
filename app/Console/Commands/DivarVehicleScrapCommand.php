@@ -36,7 +36,7 @@ class DivarVehicleScrapCommand extends Command
 
         $brandModel = $this->argument('brand_model');
         $brandModel = is_string($brandModel) && $brandModel !== '' ? $brandModel : null;
-        $scrapKey = (string) ($this->option('key') ?: now()->format('YmdHi00'));
+        $scrapKey = (string) ($this->option('key') ?: now()->format('YmdH000'));
 
         $scrap = $scraperService->firstOrCreateScrap($scrapKey, $category, $cityId, $brandModel);
 
