@@ -111,6 +111,7 @@ const createColorResolver = () => {
 const PALETTE_CLASSES = {
     surface: "text-stone-100 dark:text-stone-950",
     surfaceRaised: "text-white dark:text-stone-900",
+    chartSurface: "text-white dark:text-stone-950",
     line: "text-stone-300 dark:text-stone-700",
     lineFaint: "text-stone-200 dark:text-stone-800",
     text: "text-stone-900 dark:text-stone-100",
@@ -846,6 +847,7 @@ Alpine.data("divarChart", () => {
     let resolveColor = null;
     let panelColor = "#ffffff";
     let mutedColor = "#78716c";
+    let labelStroke = "#1c1917";
 
     const updateAxes = () => {
         if (!chart) return;
@@ -915,8 +917,9 @@ Alpine.data("divarChart", () => {
 
         mountChart() {
             resolveColor = createColorResolver();
-            panelColor = resolveColor(PALETTE_CLASSES.surfaceRaised);
+            panelColor = resolveColor(PALETTE_CLASSES.chartSurface);
             mutedColor = resolveColor(PALETTE_CLASSES.text3);
+            labelStroke = resolveColor(PALETTE_CLASSES.text);
 
             datasets = groups.map((group) => ({
                 label: group.label,
@@ -957,8 +960,8 @@ Alpine.data("divarChart", () => {
                             ctx.font = '700 11px "Vazirmatn Variable", Tahoma, sans-serif';
                             ctx.textAlign = "center";
                             ctx.textBaseline = "middle";
-                            ctx.lineWidth = 3;
-                            ctx.strokeStyle = panelColor;
+                            ctx.lineWidth = 2;
+                            ctx.strokeStyle = labelStroke;
                             ctx.strokeText(label, x, y);
                             ctx.fillStyle = dataset.backgroundColor;
                             ctx.fillText(label, x, y);

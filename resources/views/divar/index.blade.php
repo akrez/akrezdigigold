@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'آمار دیوار')
+@section('title', 'آگهی وسایل نقلیه در دیوار')
 
 @section('content')
     <script>
@@ -15,7 +15,8 @@
         <div class="pb-3 mb-2 border-b border-dashed border-stone-200 dark:border-stone-800" :class="$store.themeClasses.border">
             <h1 id="divar-title"
                 class="m-0 mb-[0.35rem] text-stone-900 dark:text-stone-100 text-[clamp(1rem,2.6vw,1.3rem)] font-extrabold leading-[1.6]">
-                قیمت خودرو و موتورسیکلت در دیوار</h1>
+                آگهی وسایل نقلیه در دیوار
+            </h1>
             <p class="m-0 text-stone-500 dark:text-stone-400 text-[0.9rem]">
                 آخرین آگهی‌های ثبت‌شده؛ روی هر مورد بزن تا نمودار قیمت و کارکردش را ببینی.</p>
             <template x-if="latestUpdate">
