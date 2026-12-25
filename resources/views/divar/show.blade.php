@@ -55,16 +55,18 @@
             padding: 10px 14px; border: 1px solid var(--border);
             border-radius: 12px; background: var(--panel-2);
         }
-        .filter-title { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+        .filter-title { display: block; margin-bottom: 8px; color: var(--text); font-size: 13px; font-weight: 600; }
         .filter-row .toolbar { margin-bottom: 0; }
         .days-filter, .years-filter { margin: 0 0 14px; }
-        .filter-row.inline { display: flex; align-items: center; gap: 12px; }
-        .filter-row.inline .filter-title { margin-bottom: 0; flex: 0 0 auto; }
-        .filter-row.inline .range-wrap { flex: 1 1 auto; min-width: 0; }
-        .chart-box { position: relative; height: var(--chart-h); }
-        .price-filter { margin: 0 0 12px; }
-        .mileage-filter { margin: 12px 0 0; }
-        .range-wrap { position: relative; padding-top: 22px; }
+        .filter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+        .filter-head .filter-title { margin-bottom: 0; }
+        .filter-values { color: var(--text); font-size: 12px; font-weight: 600; }
+        .filter-values .range-nums { color: var(--text); font-size: 13px; font-weight: 700; }
+        .filter-values .range-unit { color: var(--muted); font-size: 13px; font-weight: 500; }
+        .chart-box { position: relative; height: var(--chart-h); margin-top: 12px; }
+        .price-filter { margin: 0 0 8px; }
+        .mileage-filter { margin: 0 0 12px; }
+        .range-wrap { position: relative; }
         .dual-range { position: relative; height: 28px; direction: ltr; }
         .dual-range .range-track {
             position: absolute; top: 12px; left: 0; right: 0; height: 4px;
@@ -88,11 +90,6 @@
         }
         .dual-range input[type="range"]::-webkit-slider-runnable-track { background: transparent; }
         .dual-range input[type="range"]::-moz-range-track { background: transparent; }
-        .thumb-label {
-            position: absolute; top: 0; transform: translateX(-50%);
-            font-size: 11px; font-weight: 700; color: var(--accent);
-            white-space: nowrap; pointer-events: none; line-height: 1;
-        }
         .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
         .back {
             display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
@@ -107,10 +104,10 @@
             padding: 7px; box-shadow: 0 18px 40px rgb(0 0 0 / .45);
         }
         .chart-tooltip[hidden] { display: none; }
-        .tt-card { display: flex; flex-direction: column; gap: 3px; }
+        .tt-card { display: flex; flex-direction: column; gap: 1px; }
         .tt-card img { width: 100%; height: 72px; object-fit: cover; border-radius: 6px; background: #1e293b; margin-bottom: 2px; }
-        .tt-title { font-size: 11px; font-weight: 800; line-height: 1.5; color: var(--text); }
-        .tt-meta { color: var(--muted); font-size: 10px; line-height: 1.5; }
+        .tt-title { font-size: 11px; font-weight: 800; line-height: 1.35; color: var(--text); }
+        .tt-meta { color: var(--muted); font-size: 10px; line-height: 1.35; }
         .tt-open {
             display: block; margin-top: 5px; padding: 5px 8px; border-radius: 8px;
             background: var(--accent); color: #0b1220; font-size: 10px; font-weight: 700;
@@ -118,7 +115,6 @@
         }
         @media (max-width: 640px) {
             .card { --chart-h: 420px; }
-            .filter-row.inline { flex-direction: column; align-items: stretch; gap: 6px; }
             .chart-tooltip { width: 140px; }
         }
     </style>
@@ -136,7 +132,6 @@
 
     <section class="card">
         <h2>نمودار قیمت و کارکرد</h2>
-        <p class="hint">هر نقطه یک آگهی است: محور افقی کارکرد و محور عمودی قیمت. عددی که روی هر نقطه نوشته شده، تعداد روزهای گذشته از انتشار آگهی است (؟ = نامشخص). با کلیک روی هر نقطه، آگهی در دیوار باز می‌شود.</p>
         <div class="filter-row days-filter">
             <span class="filter-title">انتشار آگهی</span>
             <div class="toolbar" id="daysChips"></div>
@@ -145,33 +140,35 @@
             <span class="filter-title">سال آگهی</span>
             <div class="toolbar" id="legend"></div>
         </div>
-        <div class="filter-row inline price-filter">
-            <span class="filter-title">قیمت (میلیون تومان)</span>
+        <div class="filter-row price-filter">
+            <div class="filter-head">
+                <span class="filter-title">قیمت</span>
+                <span class="filter-values" id="priceRangeText"></span>
+            </div>
             <div class="range-wrap">
                 <div class="dual-range">
                     <div class="range-track"><div class="range-fill" id="priceFill"></div></div>
                     <input type="range" id="priceMinRange" min="0" max="0" value="0" step="10" aria-label="حداقل قیمت">
                     <input type="range" id="priceMaxRange" min="0" max="0" value="0" step="10" aria-label="حداکثر قیمت">
                 </div>
-                <span class="thumb-label" id="priceMinValue"></span>
-                <span class="thumb-label" id="priceMaxValue"></span>
             </div>
         </div>
-        <div class="chart-box">
-            <canvas id="chart"></canvas>
-            <div id="chartTooltip" class="chart-tooltip" hidden></div>
-        </div>
-        <div class="filter-row inline mileage-filter">
-            <span class="filter-title">کارکرد (هزار کیلومتر)</span>
+        <div class="filter-row mileage-filter">
+            <div class="filter-head">
+                <span class="filter-title">کارکرد</span>
+                <span class="filter-values" id="mileageRangeText"></span>
+            </div>
             <div class="range-wrap">
                 <div class="dual-range">
                     <div class="range-track"><div class="range-fill" id="mileageFill"></div></div>
                     <input type="range" id="mileageMinRange" min="0" max="0" value="0" step="10" aria-label="حداقل کارکرد">
                     <input type="range" id="mileageMaxRange" min="0" max="0" value="0" step="10" aria-label="حداکثر کارکرد">
                 </div>
-                <span class="thumb-label" id="mileageMinValue"></span>
-                <span class="thumb-label" id="mileageMaxValue"></span>
             </div>
+        </div>
+        <div class="chart-box">
+            <canvas id="chart"></canvas>
+            <div id="chartTooltip" class="chart-tooltip" hidden></div>
         </div>
     </section>
 </div>
@@ -345,12 +342,12 @@ function tooltipCard(p) {
         <div class="tt-card">
             ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="" onerror="this.style.display='none'">` : ''}
             <div class="tt-title">${escapeHtml(p.title)}</div>
-            <div class="tt-meta">محله: ${escapeHtml(p.district || 'نامشخص')}</div>
-            <div class="tt-meta">سال: ${p.year.toLocaleString('fa-IR')}</div>
-            <div class="tt-meta">قیمت: ${p.price.toLocaleString('fa-IR')} میلیون تومان</div>
-            <div class="tt-meta">کارکرد: ${(p.mileage / 1000).toLocaleString('fa-IR')} هزار کیلومتر</div>
-            <div class="tt-meta">انتشار: ${age}</div>
-            <a class="tt-open" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">باز کردن آگهی</a>
+            <div class="tt-meta">${escapeHtml(p.district || 'نامشخص')}</div>
+            <div class="tt-meta">سال ${p.year.toLocaleString('fa-IR', { useGrouping: false })}</div>
+            <div class="tt-meta">${p.price.toLocaleString('fa-IR')} میلیون تومان</div>
+            <div class="tt-meta">کارکرد ${(p.mileage / 1000).toLocaleString('fa-IR')} هزار کیلومتر</div>
+            <div class="tt-meta">انتشار ${age}</div>
+            ${isTouchDevice ? `<a class="tt-open" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">باز کردن آگهی</a>` : ''}
         </div>
     `;
 }
@@ -384,9 +381,19 @@ function showTooltip(p, anchorX, anchorY) {
     placeTooltip(anchorX, anchorY);
 }
 
+let tooltipTimer = null;
+let tooltipTarget = null;
+
 function hideTooltip() {
+    if (tooltipTimer) {
+        clearTimeout(tooltipTimer);
+        tooltipTimer = null;
+    }
+    tooltipTarget = null;
     tooltipEl.hidden = true;
 }
+
+const TOOLTIP_DELAY = 350;
 
 function externalTooltip(context) {
     const { tooltip } = context;
@@ -404,7 +411,26 @@ function externalTooltip(context) {
         return;
     }
 
-    showTooltip(p, tooltip.caretX, tooltip.caretY);
+    if (tooltipTarget === p.token) {
+        return;
+    }
+
+    tooltipTarget = p.token;
+    tooltipEl.hidden = true;
+
+    if (tooltipTimer) {
+        clearTimeout(tooltipTimer);
+    }
+
+    tooltipTimer = setTimeout(() => {
+        tooltipTimer = null;
+
+        if (tooltipTarget !== p.token) {
+            return;
+        }
+
+        showTooltip(p, tooltip.caretX, tooltip.caretY);
+    }, TOOLTIP_DELAY);
 }
 
 Chart.defaults.font.family = '"Vazirmatn Variable", Tahoma, sans-serif';
@@ -546,7 +572,7 @@ function updateLegendCounts() {
     });
 }
 
-function setupDualRange({ minEl, maxEl, fillEl, minLabelEl, maxLabelEl, values = null, min, max, step = 1, initialMin, initialMax, onChange }) {
+function setupDualRange({ minEl, maxEl, fillEl, rangeEl, formatRange, values = null, min, max, step = 1, initialMin, initialMax, onChange }) {
     const indexed = Array.isArray(values);
     const lo0 = indexed ? 0 : min;
     const hi0 = indexed ? values.length - 1 : max;
@@ -579,10 +605,14 @@ function setupDualRange({ minEl, maxEl, fillEl, minLabelEl, maxLabelEl, values =
         fillEl.style.left = `${loPct}%`;
         fillEl.style.width = `${hiPct - loPct}%`;
 
-        minLabelEl.textContent = labelOf(lo).toLocaleString('fa-IR');
-        maxLabelEl.textContent = labelOf(hi).toLocaleString('fa-IR');
-        minLabelEl.style.left = `${loPct}%`;
-        maxLabelEl.style.left = `${hiPct}%`;
+        const loValue = labelOf(lo);
+        const hiValue = labelOf(hi);
+
+        if (rangeEl) {
+            rangeEl.innerHTML = formatRange
+                ? formatRange(loValue, hiValue)
+                : `<span class="range-nums">${loValue.toLocaleString('fa-IR')}\u200F-\u200F${hiValue.toLocaleString('fa-IR')}</span>`;
+        }
 
         minEl.style.zIndex = lo >= hi0 - (indexed ? 1 : step) ? 5 : 1;
         maxEl.style.zIndex = 2;
@@ -606,8 +636,8 @@ setupDualRange({
     minEl: document.getElementById('priceMinRange'),
     maxEl: document.getElementById('priceMaxRange'),
     fillEl: document.getElementById('priceFill'),
-    minLabelEl: document.getElementById('priceMinValue'),
-    maxLabelEl: document.getElementById('priceMaxValue'),
+    rangeEl: document.getElementById('priceRangeText'),
+    formatRange: (lo, hi) => `<span class="range-nums">${hi.toLocaleString('fa-IR')}</span> <span class="range-unit">تا</span> <span class="range-nums">${lo.toLocaleString('fa-IR')}</span> <span class="range-unit">میلیون تومان</span>`,
     values: priceValues,
     initialMin: priceDefaultMinIndex,
     initialMax: priceDefaultMaxIndex,
@@ -622,8 +652,8 @@ setupDualRange({
     minEl: document.getElementById('mileageMinRange'),
     maxEl: document.getElementById('mileageMaxRange'),
     fillEl: document.getElementById('mileageFill'),
-    minLabelEl: document.getElementById('mileageMinValue'),
-    maxLabelEl: document.getElementById('mileageMaxValue'),
+    rangeEl: document.getElementById('mileageRangeText'),
+    formatRange: (lo, hi) => `<span class="range-nums">${hi.toLocaleString('fa-IR')}</span> <span class="range-unit">تا</span> <span class="range-nums">${lo.toLocaleString('fa-IR')}</span> <span class="range-unit">هزار کیلومتر</span>`,
     values: mileageValues,
     initialMin: mileageDefaultMinIndex,
     initialMax: mileageDefaultMaxIndex,
