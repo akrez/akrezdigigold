@@ -960,7 +960,7 @@ Alpine.data("divarChart", () => {
                             ctx.font = '700 11px "Vazirmatn Variable", Tahoma, sans-serif';
                             ctx.textAlign = "center";
                             ctx.textBaseline = "middle";
-                            ctx.lineWidth = 2;
+                            ctx.lineWidth = 1;
                             ctx.strokeStyle = labelStroke;
                             ctx.strokeText(label, x, y);
                             ctx.fillStyle = dataset.backgroundColor;
