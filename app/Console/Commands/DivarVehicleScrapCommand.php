@@ -10,7 +10,7 @@ class DivarVehicleScrapCommand extends Command
 {
     protected $signature = 'divar:vehicle-scrap
         {category : cars or motorcycles}
-        {brand_model? : brand/model search, e.g. "tvs wego 110"}
+        {brand_model : brand/model search, e.g. "tvs wego 110"}
         {--city_id=1 : Divar city id}
         {--key= : Scrap key (default: YmdHi00)}';
 
