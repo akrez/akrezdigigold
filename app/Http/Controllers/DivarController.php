@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DivarCategoryEnum;
 use App\Models\DivarScrap;
 use Illuminate\View\View;
 
@@ -17,11 +18,53 @@ class DivarController extends Controller
 
         $scraps = DivarScrap::query()
             ->whereIn('id', $latestIds)
+            ->withCount('divarAds')
             ->orderByDesc('ads_detail_saved_at')
             ->orderByDesc('id')
             ->get();
 
-        return view('divar.index', compact('scraps'));
+        $toPersianDigits = fn ($value): string => strtr((string) $value, [
+            '0' => '۰',
+            '1' => '۱',
+            '2' => '۲',
+            '3' => '۳',
+            '4' => '۴',
+            '5' => '۵',
+            '6' => '۶',
+            '7' => '۷',
+            '8' => '۸',
+            '9' => '۹',
+        ]);
+
+        $items = $scraps
+            ->map(function (DivarScrap $scrap) use ($toPersianDigits): array {
+                $color = match ($scrap->category) {
+                    DivarCategoryEnum::CARS => '#0ea5e9',
+                    DivarCategoryEnum::MOTORCYCLES => '#f59e0b',
+                };
+
+                return [
+                    'id' => $scrap->id,
+                    'url' => route('divar.show', $scrap->id),
+                    'category' => $scrap->category->trans(),
+                    'brand_model' => $scrap->brand_model ?: 'همه مدل‌ها',
+                    'city' => $scrap->cityName(),
+                    'ads_count' => $toPersianDigits($scrap->divar_ads_count),
+                    'updated_at' => $toPersianDigits(verta($scrap->ads_detail_saved_at)->format('d %B Y')),
+                    'color' => $color,
+                ];
+            })
+            ->values();
+
+        $latestUpdate = $scraps->first()?->ads_detail_saved_at;
+
+        return view('divar.index', [
+            'items' => $items,
+            'latestUpdate' => $latestUpdate
+                ? $toPersianDigits(verta($latestUpdate)->format('d %B Y، H:i'))
+                : null,
+            'latestUpdateIso' => $latestUpdate?->toIso8601String(),
+        ]);
     }
 
     public function show(int $id): View

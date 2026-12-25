@@ -1,59 +1,79 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>آمار دیوار</title>
-    <link rel="shortcut icon" href="/favicon/favicon.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon/android-chrome-192x192.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/js/app.js'])
-    @endif
-    <style>
-        :root { --bg:#0f172a; --panel:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --border:#334155; --accent:#38bdf8; }
-        * { box-sizing: border-box; }
-        body { margin:0; background:radial-gradient(1200px 600px at 80% -10%, #1e3a5f 0%, var(--bg) 55%); color:var(--text); font-family:"Vazirmatn Variable", Vazirmatn, Tahoma, sans-serif; min-height:100vh; }
-        .wrap { max-width:900px; margin:0 auto; padding:32px 18px 60px; }
-        h1 { margin:0 0 6px; font-size:24px; }
-        p { color:var(--muted); font-size:13px; margin:0 0 22px; }
-        .item { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:10px; text-decoration:none; color:var(--text); transition:.15s; }
-        .item:hover { border-color:var(--accent); transform:translateY(-1px); }
-        .title { font-weight:800; font-size:15px; }
-        .meta { color:var(--muted); font-size:12px; margin-top:4px; line-height:1.9; }
-        .pill { font-size:11px; padding:4px 10px; border-radius:999px; background:rgba(56,189,248,.12); color:var(--accent); white-space:nowrap; }
-        .empty { color:var(--muted); background:var(--panel); border:1px dashed var(--border); border-radius:14px; padding:24px; text-align:center; }
-        .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
-        .back { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border:1px solid var(--border); border-radius:999px; background:var(--panel); color:var(--text); text-decoration:none; font-size:13px; transition:.15s; }
-        .back:hover { border-color:var(--accent); color:var(--accent); }
-    </style>
-</head>
-<body>
-<div class="wrap">
-    <div class="topbar">
-        <h1>آمار دیوار</h1>
-        <a class="back" href="{{ route('home') }}">→ بازگشت به صفحه اصلی</a>
-    </div>
-    <p>اسکرپ‌های کامل‌شده‌ی دیوار؛ روی هرکدام بزن تا نمودار قیمت و کارکردش باز شود.</p>
+@extends('layouts.app')
 
-    @forelse ($scraps as $scrap)
-        <a class="item" href="{{ route('divar.show', $scrap->id) }}">
-            <div>
-                <div class="title">{{ $scrap->category->trans() }}@if ($scrap->brand_model) · {{ $scrap->brand_model }}@endif</div>
-                <div class="meta">
-                    دسته‌بندی: {{ $scrap->category->trans() }} ·
-                    شهر: {{ $scrap->cityName() }} ·
-                    مدل: {{ $scrap->brand_model ?: 'همه' }} ·
-                    جزییات ذخیره‌شده: {{ $scrap->ads_detail_saved_at?->format('Y-m-d H:i') }}
-                </div>
-            </div>
-            <span class="pill">{{ $scrap->scrap_key }}</span>
-        </a>
-    @empty
-        <div class="empty">هنوز هیچ اسکرپ کاملی ذخیره نشده است.</div>
-    @endforelse
-</div>
-</body>
-</html>
+@section('title', 'آمار دیوار')
+
+@section('content')
+    <script>
+        window.__DIVAR_INDEX__ = {
+            scraps: @json($items),
+            latestUpdate: @json($latestUpdate),
+            latestUpdateIso: @json($latestUpdateIso),
+        };
+    </script>
+
+    <section aria-labelledby="divar-title" x-data="divarIndex()">
+        <div class="pb-3 mb-2 border-b border-dashed border-stone-200 dark:border-stone-800" :class="$store.themeClasses.border">
+            <h1 id="divar-title"
+                class="m-0 mb-[0.35rem] text-stone-900 dark:text-stone-100 text-[clamp(1rem,2.6vw,1.3rem)] font-extrabold leading-[1.6]">
+                قیمت خودرو و موتورسیکلت در دیوار</h1>
+            <p class="m-0 text-stone-500 dark:text-stone-400 text-[0.9rem]">
+                آخرین آگهی‌های ثبت‌شده؛ روی هر مورد بزن تا نمودار قیمت و کارکردش را ببینی.</p>
+            <template x-if="latestUpdate">
+                <p class="inline-flex items-center gap-1.5 mt-2 mb-0 text-stone-500 dark:text-stone-400 text-[0.8rem]">
+                    <span class="w-[7px] h-[7px] rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.18)]"
+                        aria-hidden="true"></span>
+                    <span>آخرین به‌روزرسانی:</span>
+                    <time :datetime="latestUpdateIso" class="text-stone-700 dark:text-stone-300 font-bold"
+                        x-text="latestUpdate"></time>
+                </p>
+            </template>
+        </div>
+
+        <template x-if="scraps.length">
+            <ol class="m-0 p-0 list-none" aria-label="فهرست آمارهای دیوار">
+                <template x-for="scrap in scraps" :key="scrap.id">
+                    <li>
+                        <a :href="scrap.url"
+                            class="group flex items-center gap-3 w-full min-h-[52px] px-3 py-2 max-sm:flex-wrap max-sm:gap-y-[0.1rem] max-sm:px-[0.4rem] text-inherit no-underline bg-transparent border-0 rounded-md transition-colors duration-200 ease-out motion-reduce:transition-none hover:bg-stone-100 dark:hover:bg-stone-800/80 focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
+                            :style="'--scrap-color: ' + scrap.color">
+                            <span class="shrink-0 w-[18px] h-0 border-t-[3px] border-[var(--scrap-color)]" aria-hidden="true"></span>
+                            <span class="inline-flex items-center gap-2 min-w-0 max-sm:flex-auto">
+                                <span
+                                    class="text-stone-500 dark:text-stone-400 text-[0.78rem] font-semibold whitespace-nowrap"
+                                    x-text="scrap.category"></span>
+                                <span class="text-stone-900 dark:text-stone-100 font-extrabold whitespace-nowrap" dir="auto"
+                                    x-text="scrap.brand_model"></span>
+                            </span>
+                            <span
+                                class="flex-auto min-w-4 self-center border-b-2 border-dotted border-stone-200 dark:border-stone-800 translate-y-1 max-sm:hidden"
+                                aria-hidden="true"></span>
+                            <span class="text-stone-500 dark:text-stone-400 text-[0.8rem] whitespace-nowrap"
+                                x-text="scrap.city"></span>
+                            <span
+                                class="px-[0.55rem] py-[0.1rem] bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 text-[0.75rem] font-bold whitespace-nowrap rounded-full"><span
+                                    x-text="scrap.ads_count"></span> آگهی</span>
+                            <span
+                                class="min-w-[9.5ch] text-stone-900 dark:text-stone-100 text-[0.95rem] font-extrabold text-end tabular-nums max-sm:order-5 max-sm:basis-full max-sm:ps-[calc(18px+0.75rem)]"
+                                x-text="scrap.updated_at"></span>
+                            <svg class="shrink-0 w-4 h-4 text-stone-400 transition-transform duration-200 ease-out motion-reduce:transition-none group-hover:-translate-x-0.5"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m15 18-6-6 6-6" />
+                            </svg>
+                        </a>
+                    </li>
+                </template>
+            </ol>
+        </template>
+
+        <template x-if="!scraps.length">
+            <p
+                class="mt-6 mb-0 p-5 text-stone-700 dark:text-stone-300 border border-dashed border-stone-300 dark:border-stone-700 rounded-md">
+                هنوز هیچ آمار کاملی از دیوار ذخیره نشده است.</p>
+        </template>
+    </section>
+
+    <footer class="mt-8 pt-4 text-stone-500 dark:text-stone-400 text-[0.8rem] leading-[1.9]">
+        قیمت‌ها و کارکردها از آگهی‌های ثبت‌شده در دیوار خوانده می‌شوند و ممکن است با قیمت لحظه خرید کمی فرق داشته باشند.
+    </footer>
+@endsection
