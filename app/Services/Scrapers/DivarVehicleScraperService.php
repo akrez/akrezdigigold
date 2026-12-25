@@ -148,7 +148,7 @@ class DivarVehicleScraperService extends Service
                             ->as($token)
                             ->withHeaders($this->headers)
                             ->timeout(30)
-                            ->get(self::API_BASE.self::DETAIL_PATH.$token);
+                            ->get(self::API_BASE . self::DETAIL_PATH . $token);
                     }
 
                     return $requests;
@@ -194,14 +194,12 @@ class DivarVehicleScraperService extends Service
     public function firstOrCreateScrap(string $scrapKey, DivarCategoryEnum $category, int $cityId, ?string $brandModel): ?DivarScrap
     {
         try {
-            return DivarScrap::firstOrCreate(
-                ['scrap_key' => $scrapKey],
-                [
-                    'category' => $category,
-                    'city_id' => $cityId,
-                    'brand_model' => $brandModel,
-                ]
-            );
+            return DivarScrap::firstOrCreate([
+                'scrap_key' => $scrapKey,
+                'category' => $category,
+                'city_id' => $cityId,
+                'brand_model' => $brandModel,
+            ], []);
         } catch (\Exception $e) {
             $this->logError($e);
         }
@@ -221,7 +219,7 @@ class DivarVehicleScraperService extends Service
         for ($attempt = 0; $attempt < max(1, (int) config('services.divar.max_attempts', 3)); $attempt++) {
             $response = Http::withHeaders($this->headers)
                 ->timeout(30)
-                ->post(self::API_BASE.self::LISTING_PATH, $payload);
+                ->post(self::API_BASE . self::LISTING_PATH, $payload);
 
             if ($response->status() === 429 || $response->serverError()) {
                 $this->backoff($attempt);
@@ -310,7 +308,7 @@ class DivarVehicleScraperService extends Service
                 'district' => $data['action']['payload']['web_info']['district_persian'] ?? null,
                 'published_at' => $widget['action_log']['server_side_info']['info']['sort_date'] ?? null,
                 'image_url' => $data['image_url'] ?? null,
-                'url' => 'https://divar.ir/v/'.$data['token'],
+                'url' => 'https://divar.ir/v/' . $data['token'],
                 'page' => $pageNumber,
             ];
         }
@@ -340,7 +338,7 @@ class DivarVehicleScraperService extends Service
                 $listingData
             );
 
-            $detail->update(array_filter($listingData, fn ($value) => $value !== null));
+            $detail->update(array_filter($listingData, fn($value) => $value !== null));
 
             $isDetailFetched = DivarAd::query()
                 ->where('divar_ad_detail_id', $detail->id)
@@ -376,7 +374,7 @@ class DivarVehicleScraperService extends Service
             'description' => $this->detailDescription($detail),
             'image_url' => $this->detailImage($detail) ?: $adDetail->image_url,
             'validity_date' => $this->detailValidityDate($detail),
-        ], fn ($value) => $value !== null));
+        ], fn($value) => $value !== null));
 
         return $adDetail;
     }
@@ -578,10 +576,26 @@ class DivarVehicleScraperService extends Service
         }
 
         $value = strtr((string) $value, [
-            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
-            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
-            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
-            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+            '۰' => '0',
+            '۱' => '1',
+            '۲' => '2',
+            '۳' => '3',
+            '۴' => '4',
+            '۵' => '5',
+            '۶' => '6',
+            '۷' => '7',
+            '۸' => '8',
+            '۹' => '9',
+            '٠' => '0',
+            '١' => '1',
+            '٢' => '2',
+            '٣' => '3',
+            '٤' => '4',
+            '٥' => '5',
+            '٦' => '6',
+            '٧' => '7',
+            '٨' => '8',
+            '٩' => '9',
         ]);
 
         $value = str_replace([',', '،', ' ', '٬'], '', $value);
