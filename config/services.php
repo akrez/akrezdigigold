@@ -43,7 +43,7 @@ return [
     'divar' => [
         'cookie' => env('DIVAR_COOKIE'),
 
-        'max_pages' => (int) env('DIVAR_MAX_PAGES', 20),
+        'max_pages' => (int) env('DIVAR_MAX_PAGES', 30),
 
         'batch_size' => (int) env('DIVAR_BATCH_SIZE', 10),
 
