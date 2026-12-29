@@ -320,6 +320,9 @@
                 @foreach ($productTypesByCarat as $caratKey => $types)
                     @php $caratLabel = $types->first()['carat']; @endphp
                     <section aria-labelledby="carat-{{ strtolower($caratKey) }}">
+                        <h5 id="carat-{{ strtolower($caratKey) }}"
+                            class="m-0 mb-2 text-[1rem] font-extrabold text-stone-900 dark:text-stone-100">
+                            محصولات طلای {{ $caratLabel }}</h5>
                         <div class="flex flex-wrap gap-2" role="group"
                             aria-label="انتخاب دسته‌بندی و فروشگاه برای {{ $caratLabel }}">
                             @foreach ($types as $type)
