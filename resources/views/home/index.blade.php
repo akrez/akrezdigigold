@@ -113,7 +113,6 @@
             'key' => $typeKey,
             'label' => $categoryLabel($group['category']),
             'carat' => \App\Enums\CaratEnum::fromString($group['carat'])?->trans() ?? $group['carat'],
-            'caratKey' => $group['carat'],
             'caratOrder' => $caratOrder[$group['carat']] ?? PHP_INT_MAX,
             'stores' => [],
         ];
@@ -134,9 +133,9 @@
     }
     unset($productType);
 
-    $productTypesByCarat = collect($productTypes)
+    $productTypes = collect($productTypes)
         ->sortBy('caratOrder')
-        ->groupBy('caratKey');
+        ->all();
 
     $itemListElements = [];
     $seenUrls = [];
@@ -264,7 +263,7 @@
                             <span class="flex shrink-0 flex-col items-end gap-1 sm:contents">
                                 <span class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:mt-auto">
                                     <span
-                                        class="whitespace-nowrap text-[clamp(1rem,2.3vw,1.2rem)] font-extrabold tabular-nums text-stone-900 transition-opacity duration-200 ease-out group-aria-[pressed=false]:opacity-55 motion-reduce:transition-none dark:text-stone-100"
+                                        class="whitespace-nowrap text-[0.9rem] font-extrabold tabular-nums text-stone-900 transition-opacity duration-200 ease-out group-aria-[pressed=false]:opacity-55 motion-reduce:transition-none dark:text-stone-100 sm:text-[1rem]"
                                         @if ($loop->first) :class="$store.themeClasses.text" @endif>{{ $formatToman($row['price']) }}</span>
                                     <small class="text-[0.7rem] font-medium text-stone-500 dark:text-stone-400">تومان</small>
                                 </span>
@@ -316,40 +315,29 @@
             ارزان‌ترین محصولات طلا</h2>
 
         @if (count($groups))
-            <div class="mb-6 flex flex-col gap-5">
-                @foreach ($productTypesByCarat as $caratKey => $types)
-                    @php $caratLabel = $types->first()['carat']; @endphp
-                    <section aria-labelledby="carat-{{ strtolower($caratKey) }}">
-                        <h5 id="carat-{{ strtolower($caratKey) }}"
-                            class="m-0 mb-2 text-[1rem] font-extrabold text-stone-900 dark:text-stone-100">
-                            محصولات طلای {{ $caratLabel }}</h5>
-                        <div class="flex flex-wrap gap-2" role="group"
-                            aria-label="انتخاب دسته‌بندی و فروشگاه برای {{ $caratLabel }}">
-                            @foreach ($types as $type)
-                                @foreach ($type['stores'] as $store)
-                                    <button type="button"
-                                        class="group inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-[0.4rem] whitespace-nowrap rounded-full border border-stone-200 bg-white py-[0.45rem] pe-[0.95rem] ps-[0.45rem] text-[0.9rem] font-bold text-stone-700 transition-colors duration-200 ease-out hover:border-[var(--source-color)] hover:text-[var(--source-color)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-stone-900 aria-[pressed=true]:border-[var(--source-color)] aria-[pressed=true]:bg-[var(--source-color)] aria-[pressed=true]:text-white motion-reduce:transition-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300 dark:focus-visible:outline-stone-100"
-                                        style="--source-color: {{ $store['color'] }};"
-                                        data-group="{{ $store['groupKey'] }}" data-source="{{ $store['source'] }}"
-                                        aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}"
-                                        :aria-pressed="String(activeGroup === '{{ $store['groupKey'] }}')"
-                                        @click="selectGroup('{{ $store['groupKey'] }}')">
-                                        @if ($store['favicon'])
-                                            <img class="rounded-full bg-white" src="{{ $store['favicon'] }}"
-                                                alt="" width="33" height="33" loading="lazy"
-                                                onerror="this.remove()">
-                                        @endif
-                                        <span class="flex flex-col items-start leading-[1.25]">
-                                            <span class="font-extrabold">{{ $type['label'] }}</span>
-                                            <span
-                                                class="text-[0.75rem] font-medium text-stone-500 group-aria-[pressed=true]:text-white/85 dark:text-stone-400">{{ $type['carat'] }}
-                                                · {{ $store['label'] }}</span>
-                                        </span>
-                                    </button>
-                                @endforeach
-                            @endforeach
-                        </div>
-                    </section>
+            <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="سورس، دسته‌بندی و عیار">
+                @foreach ($productTypes as $type)
+                    @foreach ($type['stores'] as $store)
+                        <button type="button"
+                            class="group inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-[0.4rem] whitespace-nowrap rounded-full border border-stone-200 bg-white py-[0.45rem] pe-[0.95rem] ps-[0.45rem] text-[0.9rem] font-bold text-stone-700 transition-colors duration-200 ease-out hover:border-[var(--source-color)] hover:text-[var(--source-color)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-stone-900 aria-[pressed=true]:border-[var(--source-color)] aria-[pressed=true]:bg-[var(--source-color)] aria-[pressed=true]:text-white motion-reduce:transition-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300 dark:focus-visible:outline-stone-100"
+                            style="--source-color: {{ $store['color'] }};"
+                            data-group="{{ $store['groupKey'] }}" data-source="{{ $store['source'] }}"
+                            aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}"
+                            :aria-pressed="String(activeGroup === '{{ $store['groupKey'] }}')"
+                            @click="selectGroup('{{ $store['groupKey'] }}')">
+                            @if ($store['favicon'])
+                                <img class="rounded-full bg-white" src="{{ $store['favicon'] }}"
+                                    alt="" width="33" height="33" loading="lazy"
+                                    onerror="this.remove()">
+                            @endif
+                            <span class="flex flex-col items-start leading-[1.25]">
+                                <span class="font-extrabold">{{ $type['label'] }}</span>
+                                <span
+                                    class="text-[0.75rem] font-medium text-stone-500 group-aria-[pressed=true]:text-white/85 dark:text-stone-400">{{ $type['carat'] }}
+                                    · {{ $store['label'] }}</span>
+                            </span>
+                        </button>
+                    @endforeach
                 @endforeach
             </div>
 
