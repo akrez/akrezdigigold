@@ -226,11 +226,12 @@
         </div>
 
         @if ($cheapestRow)
-            <ol class="m-0 p-0 list-none" aria-label="قیمت هر گرم در هر فروشگاه">
+            <ol class="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4"
+                aria-label="قیمت هر گرم در هر فروشگاه">
                 @foreach ($boardRows as $row)
-                    <li>
+                    <li class="min-w-0">
                         <button type="button"
-                            class="group flex items-center gap-3 w-full min-h-[52px] px-3 py-2 max-sm:flex-wrap max-sm:gap-y-[0.1rem] max-sm:px-[0.4rem] text-inherit text-start bg-transparent border-0 rounded-md cursor-pointer disabled:cursor-default transition-colors duration-200 ease-out motion-reduce:transition-none hover:bg-stone-100 dark:hover:bg-stone-800/80 focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
+                            class="group relative flex h-full min-h-[142px] w-full cursor-pointer flex-col items-stretch gap-3 overflow-hidden rounded-lg border border-stone-200 bg-white p-3 pt-4 text-start text-inherit shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--source-color)] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-stone-900 disabled:cursor-default disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:transform-none dark:border-stone-800 dark:bg-stone-900 dark:hover:bg-stone-800/80 dark:focus-visible:outline-stone-100"
                             style="--source-color: {{ $row['color'] }};"
                             data-source="{{ $row['source'] }}"
                             aria-pressed="{{ in_array($row['source'], $hiddenChartSources, true) ? 'false' : 'true' }}"
@@ -242,30 +243,36 @@
                             @mouseleave="clearHighlight()" @blur="clearHighlight()"
                             aria-label="{{ $row['label'] }}، {{ $formatToman($row['price']) }} تومان؛ نمایش خط در نمودار">
                             <span
-                                class="shrink-0 w-[18px] h-0 border-t-[3px] border-[var(--source-color)] transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:border-dashed group-aria-[pressed=false]:opacity-50"
+                                class="absolute inset-x-0 top-0 h-0 border-t-[3px] border-[var(--source-color)] transition-opacity duration-200 ease-out group-aria-[pressed=false]:border-dashed group-aria-[pressed=false]:opacity-50 motion-reduce:transition-none"
                                 aria-hidden="true"></span>
-                            <span class="inline-flex items-center gap-2 min-w-0 max-sm:flex-auto">
+                            <span class="flex min-w-0 items-center gap-2">
                                 @if ($row['favicon'])
-                                    <img class="shrink-0 rounded-full bg-white object-contain"
-                                        src="{{ $row['favicon'] }}" alt="" width="22"
-                                        height="22" loading="lazy" onerror="this.remove()">
+                                    <img class="size-6 shrink-0 rounded-full bg-white object-contain"
+                                        src="{{ $row['favicon'] }}" alt="" width="24"
+                                        height="24" loading="lazy" onerror="this.remove()">
                                 @endif
                                 <span
-                                    class="text-stone-700 dark:text-stone-300 font-bold whitespace-nowrap transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:opacity-55">{{ $row['label'] }}</span>
+                                    class="min-w-0 text-[0.85rem] font-bold leading-[1.7] text-stone-700 transition-opacity duration-200 ease-out group-aria-[pressed=false]:opacity-55 motion-reduce:transition-none dark:text-stone-300">{{ $row['label'] }}</span>
+                            </span>
+                            <span class="mt-auto flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                                <span
+                                    class="whitespace-nowrap text-[clamp(1rem,2.3vw,1.2rem)] font-extrabold tabular-nums text-stone-900 transition-opacity duration-200 ease-out group-aria-[pressed=false]:opacity-55 motion-reduce:transition-none dark:text-stone-100"
+                                    @if ($loop->first) :class="$store.themeClasses.text" @endif>{{ $formatToman($row['price']) }}</span>
+                                <small class="text-[0.7rem] font-medium text-stone-500 dark:text-stone-400">تومان</small>
                             </span>
                             <span
-                                class="flex-auto min-w-4 self-center border-b-2 border-dotted border-stone-200 dark:border-stone-800 translate-y-1 max-sm:hidden"
-                                aria-hidden="true"></span>
-                            @if ($loop->first)
-                                <span
-                                    class="px-[0.55rem] py-[0.1rem] bg-amber-500 text-stone-950 text-[0.8rem] font-extrabold whitespace-nowrap rounded-full" :class="$store.themeClasses.badge">ارزان‌ترین</span>
-                            @else
-                                <span
-                                    class="text-stone-500 dark:text-stone-400 text-[0.8rem] whitespace-nowrap max-sm:order-5 max-sm:basis-full max-sm:ps-[calc(18px+0.75rem)]"><bdi
-                                        dir="ltr">+{{ $formatToman($row['price'] - $cheapestRow['price']) }}</bdi></span>
-                            @endif
-                            <span
-                                class="min-w-[7.5ch] text-stone-900 dark:text-stone-100 text-[1.05rem] font-extrabold text-end tabular-nums transition-opacity duration-200 ease-out motion-reduce:transition-none group-aria-[pressed=false]:opacity-55" @if ($loop->first) :class="$store.themeClasses.text" @endif>{{ $formatToman($row['price']) }}</span>
+                                class="flex min-h-[1.75rem] items-center border-t border-dashed border-stone-200 pt-2 dark:border-stone-800">
+                                @if ($loop->first)
+                                    <span
+                                        class="whitespace-nowrap rounded-full bg-amber-500 px-[0.55rem] py-[0.1rem] text-[0.72rem] font-extrabold text-stone-950"
+                                        :class="$store.themeClasses.badge">ارزان‌ترین</span>
+                                @else
+                                    <span class="whitespace-nowrap text-[0.72rem] text-stone-500 dark:text-stone-400">
+                                        <bdi dir="ltr">+{{ $formatToman($row['price'] - $cheapestRow['price']) }}</bdi>
+                                        <small>تومان بیشتر</small>
+                                    </span>
+                                @endif
+                            </span>
                         </button>
                     </li>
                 @endforeach
@@ -276,7 +283,7 @@
                     <span class="text-stone-900 dark:text-stone-100 font-extrabold">روند قیمت امروز</span>
                     <span class="text-stone-500 dark:text-stone-400 text-[0.8rem]">برای پنهان یا نمایان
                         کردن
-                        خط هر فروشگاه، روی ردیفش در تابلو بزنید.</span>
+                        خط هر فروشگاه، روی کارتش بزنید.</span>
                 </figcaption>
                 <div class="relative h-[clamp(220px,34vh,300px)]">
                     <canvas id="price-chart" x-ref="priceChart" role="img"
