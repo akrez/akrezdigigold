@@ -47,6 +47,66 @@
                             <span>اکرز دیجی گلد</span>
                         </a>
                         <div class="flex items-center gap-3">
+                            <div class="relative" @click.outside="closeAppearance()"
+                                @keydown.escape.window="closeAppearance(true)">
+                                <button type="button" id="appearance-button" x-ref="appearanceButton"
+                                    @click="toggleAppearance()"
+                                    class="inline-grid place-items-center w-10 h-10 p-0 text-stone-700 dark:text-stone-300 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]" :class="$store.themeClasses.interactive"
+                                    aria-label="ظاهر صفحه" title="ظاهر صفحه" aria-expanded="false"
+                                    :aria-expanded="String(appearanceOpen)" aria-controls="appearance-panel">
+                                    <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <path
+                                            d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3Z" />
+                                        <circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none" />
+                                        <circle cx="10.5" cy="7" r="1.2" fill="currentColor" stroke="none" />
+                                        <circle cx="15.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
+                                    </svg>
+                                </button>
+                                <div id="appearance-panel" x-ref="appearancePanel" style="display: none"
+                                    x-show="appearanceOpen"
+                                    x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
+                                    x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.98]"
+                                    x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                    class="absolute top-[calc(100%+0.5rem)] end-0 z-30 w-[min(18rem,calc(100vw-2rem))] p-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl shadow-2xl origin-top-left" :class="$store.themeClasses.border">
+                                    <fieldset class="m-0 p-0 border-0">
+                                        <legend
+                                            class="float-none mb-2 text-stone-500 dark:text-stone-400 text-[0.8rem] font-semibold">
+                                            حالت</legend>
+                                        <div class="grid grid-cols-3 p-[3px] bg-stone-100 dark:bg-stone-800 rounded-full">
+                                            @foreach (['light' => 'روشن', 'dark' => 'تیره', 'auto' => 'خودکار'] as $mode => $modeLabel)
+                                                <label
+                                                    class="py-[0.4rem] text-stone-700 dark:text-stone-300 text-[0.85rem] font-bold text-center rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none has-[:checked]:text-white dark:has-[:checked]:text-stone-950 has-[:checked]:bg-stone-900 dark:has-[:checked]:bg-stone-100 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-stone-900 dark:has-[:focus-visible]:outline-stone-100 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:rounded-md">
+                                                    <input class="sr-only" type="radio" name="theme-mode"
+                                                        value="{{ $mode }}" x-model="themeMode"
+                                                        @change="setThemeMode('{{ $mode }}')">
+                                                    {{ $modeLabel }}
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="m-0 mt-4 p-0 border-0">
+                                        <legend
+                                            class="float-none mb-2 text-stone-500 dark:text-stone-400 text-[0.8rem] font-semibold">
+                                            رنگ اصلی</legend>
+                                        <div class="grid grid-cols-5 gap-1">
+                                            <template x-for="swatch in $store.themeClasses.swatches" :key="swatch.key">
+                                                <label
+                                                    class="group flex flex-col items-center gap-[0.35rem] py-1 text-stone-500 dark:text-stone-400 text-[0.72rem] font-semibold cursor-pointer has-[:checked]:text-stone-900 dark:has-[:checked]:text-stone-100 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-stone-900 dark:has-[:focus-visible]:outline-stone-100 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:rounded-md">
+                                                    <input class="sr-only" type="radio" name="theme-accent"
+                                                        :value="swatch.key" x-model="accent"
+                                                        @change="setAccent(swatch.key)">
+                                                    <span
+                                                        class="w-[30px] h-[30px] rounded-full shadow-[inset_0_-6px_10px_rgb(0_0_0/0.18),inset_0_4px_8px_rgb(255_255_255/0.3)] transition-all duration-200 ease-out motion-reduce:transition-none group-hover:-translate-y-px group-has-[:checked]:ring-2 group-has-[:checked]:ring-offset-2 group-has-[:checked]:ring-offset-white dark:group-has-[:checked]:ring-offset-stone-900"
+                                                        :class="[swatch.bg, swatch.checkedRing]" aria-hidden="true"></span>
+                                                    <span x-text="swatch.label"></span>
+                                                </label>
+                                            </template>
+                                        </div>
+                                    </fieldset>
+                                </div>
+                            </div>
                             <a href="{{ route('divar.index') }}"
                                 class="inline-flex items-center min-h-[38px] px-4 text-stone-700 dark:text-stone-300 text-[0.85rem] font-bold bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-full no-underline transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]" :class="$store.themeClasses.interactive">
                                 آگهی وسایل نقلیه در دیوار
@@ -209,66 +269,6 @@
                                         </div>
                                     </div>
                                 </template>
-                            </div>
-                            <div class="relative" @click.outside="closeAppearance()"
-                                @keydown.escape.window="closeAppearance(true)">
-                                <button type="button" id="appearance-button" x-ref="appearanceButton"
-                                    @click="toggleAppearance()"
-                                    class="inline-grid place-items-center w-10 h-10 p-0 text-stone-700 dark:text-stone-300 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]" :class="$store.themeClasses.interactive"
-                                    aria-label="ظاهر صفحه" title="ظاهر صفحه" aria-expanded="false"
-                                    :aria-expanded="String(appearanceOpen)" aria-controls="appearance-panel">
-                                    <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-                                        aria-hidden="true">
-                                        <path
-                                            d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3Z" />
-                                        <circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none" />
-                                        <circle cx="10.5" cy="7" r="1.2" fill="currentColor" stroke="none" />
-                                        <circle cx="15.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
-                                    </svg>
-                                </button>
-                                <div id="appearance-panel" x-ref="appearancePanel" style="display: none"
-                                    x-show="appearanceOpen"
-                                    x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
-                                    x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.98]"
-                                    x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-                                    class="absolute top-[calc(100%+0.5rem)] end-0 z-30 w-[min(18rem,calc(100vw-2rem))] p-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl shadow-2xl origin-top-left" :class="$store.themeClasses.border">
-                                    <fieldset class="m-0 p-0 border-0">
-                                        <legend
-                                            class="float-none mb-2 text-stone-500 dark:text-stone-400 text-[0.8rem] font-semibold">
-                                            حالت</legend>
-                                        <div class="grid grid-cols-3 p-[3px] bg-stone-100 dark:bg-stone-800 rounded-full">
-                                            @foreach (['light' => 'روشن', 'dark' => 'تیره', 'auto' => 'خودکار'] as $mode => $modeLabel)
-                                                <label
-                                                    class="py-[0.4rem] text-stone-700 dark:text-stone-300 text-[0.85rem] font-bold text-center rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none has-[:checked]:text-white dark:has-[:checked]:text-stone-950 has-[:checked]:bg-stone-900 dark:has-[:checked]:bg-stone-100 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-stone-900 dark:has-[:focus-visible]:outline-stone-100 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:rounded-md">
-                                                    <input class="sr-only" type="radio" name="theme-mode"
-                                                        value="{{ $mode }}" x-model="themeMode"
-                                                        @change="setThemeMode('{{ $mode }}')">
-                                                    {{ $modeLabel }}
-                                                </label>
-                                            @endforeach
-                                        </div>
-                                    </fieldset>
-                                    <fieldset class="m-0 mt-4 p-0 border-0">
-                                        <legend
-                                            class="float-none mb-2 text-stone-500 dark:text-stone-400 text-[0.8rem] font-semibold">
-                                            رنگ اصلی</legend>
-                                        <div class="grid grid-cols-5 gap-1">
-                                            <template x-for="swatch in $store.themeClasses.swatches" :key="swatch.key">
-                                                <label
-                                                    class="group flex flex-col items-center gap-[0.35rem] py-1 text-stone-500 dark:text-stone-400 text-[0.72rem] font-semibold cursor-pointer has-[:checked]:text-stone-900 dark:has-[:checked]:text-stone-100 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-stone-900 dark:has-[:focus-visible]:outline-stone-100 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:rounded-md">
-                                                    <input class="sr-only" type="radio" name="theme-accent"
-                                                        :value="swatch.key" x-model="accent"
-                                                        @change="setAccent(swatch.key)">
-                                                    <span
-                                                        class="w-[30px] h-[30px] rounded-full shadow-[inset_0_-6px_10px_rgb(0_0_0/0.18),inset_0_4px_8px_rgb(255_255_255/0.3)] transition-all duration-200 ease-out motion-reduce:transition-none group-hover:-translate-y-px group-has-[:checked]:ring-2 group-has-[:checked]:ring-offset-2 group-has-[:checked]:ring-offset-white dark:group-has-[:checked]:ring-offset-stone-900"
-                                                        :class="[swatch.bg, swatch.checkedRing]" aria-hidden="true"></span>
-                                                    <span x-text="swatch.label"></span>
-                                                </label>
-                                            </template>
-                                        </div>
-                                    </fieldset>
-                                </div>
                             </div>
                         </div>
                     </header>
