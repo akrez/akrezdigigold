@@ -40,24 +40,30 @@
                 <div
                     class="relative px-[clamp(1.25rem,4vw,2rem)] py-[clamp(0.625rem,2vw,1rem)] max-sm:-mx-1 max-sm:px-[0.9rem] max-sm:py-[1.1rem] bg-linear-to-b from-white to-stone-50 dark:from-stone-900 dark:to-stone-950 border border-stone-200 dark:border-stone-800 rounded-[10px] shadow-[inset_0_0_0_5px_var(--color-white),inset_0_0_0_6px_rgb(120_113_108/0.16),0_24px_48px_-24px_rgb(0_0_0/0.35)] dark:shadow-[inset_0_0_0_5px_var(--color-stone-900),inset_0_0_0_6px_rgb(214_211_209/0.14),0_24px_48px_-24px_rgb(0_0_0/0.75)]" :class="$store.themeClasses.border">
 
-                    <header class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                        <a class="inline-flex items-center gap-[0.6rem] text-stone-900 dark:text-stone-100 text-[1.25rem] font-extrabold no-underline focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px] focus-visible:rounded-md"
+                    <header class="mb-4 flex flex-col gap-3 border-b border-stone-200/80 pb-3 dark:border-stone-800 sm:flex-row sm:items-center sm:justify-between">
+                        <a class="inline-flex shrink-0 items-center gap-2.5 self-start whitespace-nowrap rounded-lg text-xl font-extrabold text-stone-900 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 dark:text-stone-100 dark:focus-visible:outline-stone-100 sm:self-auto"
                             href="{{ url('/') }}">
                             <img src="/favicon/favicon-32x32.png" alt="" width="28" height="28">
                             <span>اکرز دیجی گلد</span>
                         </a>
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <div class="relative flex min-w-0 items-center gap-2">
                             <a href="{{ route('divar.index') }}"
-                                class="inline-flex items-center min-h-[40px] text-stone-500 dark:text-stone-400 text-[0.85rem] font-bold no-underline transition-colors duration-200 ease-out motion-reduce:transition-none hover:text-stone-800 dark:hover:text-stone-200 focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px] focus-visible:rounded-md" :class="$store.themeClasses.interactive">
-                                آگهی وسایل نقلیه در دیوار
+                                class="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2 py-1 text-center text-[0.85rem] leading-tight font-bold text-stone-700 no-underline transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 motion-reduce:transition-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800 dark:focus-visible:outline-stone-100 sm:flex-none sm:px-3"
+                                :class="$store.themeClasses.interactive">
+                                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m5 11 1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11M5 17v2m14-2v2M7.5 14h.01m8.99 0h.01" />
+                                    <rect x="3" y="11" width="18" height="6" rx="2" />
+                                </svg>
+                                <span>آگهی‌های دیوار</span>
                             </a>
-                            <span class="w-px h-6 max-sm:hidden bg-stone-200 dark:bg-stone-700" aria-hidden="true"></span>
-                            <div class="flex items-center gap-1 p-1 rounded-full bg-stone-100/90 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-800" :class="$store.themeClasses.border">
-                                <div class="relative" @click.outside="closeAppearance()"
+                            <div class="flex shrink-0 items-center gap-2">
+                                <div class="flex" @click.outside="closeAppearance()"
                                     @keydown.escape.window="closeAppearance(true)">
                                     <button type="button" id="appearance-button" x-ref="appearanceButton"
                                         @click="toggleAppearance()"
-                                        class="inline-grid place-items-center w-9 h-9 p-0 text-stone-600 dark:text-stone-300 bg-transparent border-0 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none hover:bg-white dark:hover:bg-stone-900 focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]" :class="$store.themeClasses.interactive"
+                                        class="inline-grid size-11 cursor-pointer place-items-center rounded-lg border border-stone-200 bg-white text-stone-700 transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 motion-reduce:transition-none aria-expanded:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800 dark:focus-visible:outline-stone-100 dark:aria-expanded:bg-stone-800"
+                                        :class="$store.themeClasses.interactive"
                                         aria-label="ظاهر صفحه" title="ظاهر صفحه" aria-expanded="false"
                                         :aria-expanded="String(appearanceOpen)" aria-controls="appearance-panel">
                                         <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -75,7 +81,7 @@
                                         x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
                                         x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.98]"
                                         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-                                        class="absolute top-[calc(100%+0.5rem)] end-0 z-30 w-[min(18rem,calc(100vw-2rem))] p-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl shadow-2xl origin-top-left" :class="$store.themeClasses.border">
+                                        class="absolute top-full end-0 z-30 mt-2 w-[min(18rem,calc(100vw-3rem))] p-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl shadow-2xl origin-top-left" :class="$store.themeClasses.border">
                                         <fieldset class="m-0 p-0 border-0">
                                             <legend
                                                 class="float-none mb-2 text-stone-500 dark:text-stone-400 text-[0.8rem] font-semibold">
@@ -113,26 +119,25 @@
                                         </fieldset>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-2" x-data="authMenu()">
+                                <div class="flex items-center" x-data="authMenu()">
                                     <template x-if="token">
-                                        <div class="relative flex" @click.outside="closeProfile()"
+                                        <div class="flex" @click.outside="closeProfile()"
                                             @keydown.escape.window="closeProfile(true)">
                                             <button type="button" x-ref="profileButton" @click="toggleProfile()"
-                                                class="inline-flex items-center gap-2 h-9 ps-1 pe-3 leading-none text-stone-700 dark:text-stone-300 text-[0.85rem] font-bold bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]" :class="$store.themeClasses.interactive"
+                                                class="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-stone-200 bg-white ps-1.5 pe-2.5 text-[0.85rem] font-bold text-stone-700 transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 motion-reduce:transition-none aria-expanded:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800 dark:focus-visible:outline-stone-100 dark:aria-expanded:bg-stone-800 sm:gap-2 sm:pe-3"
+                                                :class="$store.themeClasses.interactive"
                                                 aria-label="حساب کاربری" aria-expanded="false"
                                                 :aria-expanded="String(profileOpen)" aria-controls="profile-panel">
-                                                <span class="inline-grid place-items-center w-7 h-7 text-[0.8rem] font-extrabold text-white bg-amber-600 rounded-full"
-                                                    aria-hidden="true"><span class="leading-none translate-y-0.5"
-                                                        x-text="initial"></span></span>
-                                                <span class="flex items-center h-7 max-w-[8rem] truncate leading-none translate-y-0.5"
-                                                    x-text="displayName"></span>
+                                                <span class="inline-grid size-7 shrink-0 place-items-center rounded-md bg-amber-100 text-[0.8rem] font-extrabold text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+                                                    aria-hidden="true" x-text="initial"></span>
+                                                <bdi class="max-w-10 truncate min-[360px]:max-w-14 sm:max-w-28" x-text="displayName"></bdi>
                                             </button>
 
                                             <div id="profile-panel" x-ref="profilePanel" x-cloak x-show="profileOpen"
                                                 x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
                                                 x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.98]"
                                                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-                                                class="absolute top-[calc(100%+0.5rem)] end-0 z-30 w-[min(16rem,calc(100vw-2rem))] p-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl shadow-2xl origin-top-left" :class="$store.themeClasses.border">
+                                                class="absolute top-full end-0 z-30 mt-2 w-[min(16rem,calc(100vw-3rem))] p-4 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl shadow-2xl origin-top-left" :class="$store.themeClasses.border">
                                                 <div
                                                     class="flex flex-col gap-0.5 pb-3 mb-3 border-b border-dashed border-stone-200 dark:border-stone-800" :class="$store.themeClasses.border">
                                                     <span class="text-stone-900 dark:text-stone-100 text-[0.9rem] font-extrabold truncate"
@@ -149,7 +154,12 @@
                                     </template>
                                     <template x-if="!token">
                                         <button type="button" @click="openAuth()"
-                                            class="inline-flex items-center h-9 px-4 text-white text-[0.85rem] font-bold bg-amber-600 hover:bg-amber-700 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]">
+                                            class="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-amber-700 px-3 text-[0.85rem] font-bold whitespace-nowrap text-white transition-colors hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 motion-reduce:transition-none dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300 dark:focus-visible:outline-stone-100 sm:px-4">
+                                            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <circle cx="12" cy="8" r="3.5" />
+                                                <path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1" />
+                                            </svg>
                                             ورود
                                         </button>
                                     </template>
