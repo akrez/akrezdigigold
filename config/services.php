@@ -45,7 +45,7 @@ return [
 
         'max_pages' => (int) env('DIVAR_MAX_PAGES', 30),
 
-        'batch_size' => (int) env('DIVAR_BATCH_SIZE', 10),
+        'batch_size' => (int) env('DIVAR_BATCH_SIZE', 30),
 
         'listing_delay_us' => (int) env('DIVAR_LISTING_DELAY_US', 500_000),
 
