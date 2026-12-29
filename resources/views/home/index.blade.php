@@ -265,7 +265,6 @@
                                     <span
                                         class="whitespace-nowrap text-[0.9rem] font-extrabold tabular-nums text-stone-900 transition-opacity duration-200 ease-out group-aria-[pressed=false]:opacity-55 motion-reduce:transition-none dark:text-stone-100 sm:text-[1rem]"
                                         @if ($loop->first) :class="$store.themeClasses.text" @endif>{{ $formatToman($row['price']) }}</span>
-                                    <small class="text-[0.7rem] font-medium text-stone-500 dark:text-stone-400">تومان</small>
                                 </span>
                                 <span
                                     class="flex items-center dark:border-stone-800 sm:min-h-[1.75rem] sm:w-full sm:border-t sm:border-dashed sm:border-stone-200 sm:pt-2">
