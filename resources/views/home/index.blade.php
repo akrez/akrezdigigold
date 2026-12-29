@@ -98,6 +98,7 @@
     $defaultGroupIndex = $defaultGroupIndex === false ? 0 : $defaultGroupIndex;
     $defaultGroupKey = isset($groups[$defaultGroupIndex]) ? $groupKey($groups[$defaultGroupIndex]) : null;
 
+    $caratOrder = array_flip(\App\Enums\CaratEnum::names());
     $productTypes = [];
     foreach ($groups as $group) {
         $key = $groupKey($group);
@@ -112,6 +113,8 @@
             'key' => $typeKey,
             'label' => $categoryLabel($group['category']),
             'carat' => \App\Enums\CaratEnum::fromString($group['carat'])?->trans() ?? $group['carat'],
+            'caratKey' => $group['carat'],
+            'caratOrder' => $caratOrder[$group['carat']] ?? PHP_INT_MAX,
             'stores' => [],
         ];
         $productTypes[$typeKey]['stores'][] = [
@@ -130,6 +133,10 @@
         );
     }
     unset($productType);
+
+    $productTypesByCarat = collect($productTypes)
+        ->sortBy('caratOrder')
+        ->groupBy('caratKey');
 
     $itemListElements = [];
     $seenUrls = [];
@@ -226,12 +233,12 @@
         </div>
 
         @if ($cheapestRow)
-            <ol class="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4"
+            <ol class="m-0 grid list-none grid-cols-12 gap-2 p-0 sm:gap-3"
                 aria-label="قیمت هر گرم در هر فروشگاه">
                 @foreach ($boardRows as $row)
-                    <li class="min-w-0">
+                    <li class="col-span-12 min-w-0 sm:col-span-6 md:col-span-4 lg:col-span-3 xl:col-span-2">
                         <button type="button"
-                            class="group relative flex h-full min-h-[142px] w-full cursor-pointer flex-col items-stretch gap-3 overflow-hidden rounded-lg border border-stone-200 bg-white p-3 pt-4 text-start text-inherit shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--source-color)] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-stone-900 disabled:cursor-default disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:transform-none dark:border-stone-800 dark:bg-stone-900 dark:hover:bg-stone-800/80 dark:focus-visible:outline-stone-100"
+                            class="group relative flex h-full min-h-[60px] w-full cursor-pointer flex-row items-center justify-between gap-3 overflow-hidden rounded-lg border border-stone-200 bg-white px-3 py-2 text-start text-inherit shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--source-color)] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-stone-900 disabled:cursor-default disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:transform-none dark:border-stone-800 dark:bg-stone-900 dark:hover:bg-stone-800/80 dark:focus-visible:outline-stone-100 sm:min-h-[142px] sm:flex-col sm:items-stretch sm:justify-start sm:p-3 sm:pt-4"
                             style="--source-color: {{ $row['color'] }};"
                             data-source="{{ $row['source'] }}"
                             aria-pressed="{{ in_array($row['source'], $hiddenChartSources, true) ? 'false' : 'true' }}"
@@ -245,33 +252,38 @@
                             <span
                                 class="absolute inset-x-0 top-0 h-0 border-t-[3px] border-[var(--source-color)] transition-opacity duration-200 ease-out group-aria-[pressed=false]:border-dashed group-aria-[pressed=false]:opacity-50 motion-reduce:transition-none"
                                 aria-hidden="true"></span>
-                            <span class="flex min-w-0 items-center gap-2">
+                            <span class="flex min-w-0 flex-1 items-center gap-2 sm:w-full sm:flex-none">
                                 @if ($row['favicon'])
                                     <img class="size-6 shrink-0 rounded-full bg-white object-contain"
                                         src="{{ $row['favicon'] }}" alt="" width="24"
                                         height="24" loading="lazy" onerror="this.remove()">
                                 @endif
                                 <span
-                                    class="min-w-0 text-[0.85rem] font-bold leading-[1.7] text-stone-700 transition-opacity duration-200 ease-out group-aria-[pressed=false]:opacity-55 motion-reduce:transition-none dark:text-stone-300">{{ $row['label'] }}</span>
+                                    class="min-w-0 text-[0.85rem] font-bold leading-[1.7] text-stone-700 transition-opacity duration-200 ease-out group-aria-[pressed=false]:opacity-55 motion-reduce:transition-none max-sm:truncate dark:text-stone-300">{{ $row['label'] }}</span>
                             </span>
-                            <span class="mt-auto flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                                <span
-                                    class="whitespace-nowrap text-[clamp(1rem,2.3vw,1.2rem)] font-extrabold tabular-nums text-stone-900 transition-opacity duration-200 ease-out group-aria-[pressed=false]:opacity-55 motion-reduce:transition-none dark:text-stone-100"
-                                    @if ($loop->first) :class="$store.themeClasses.text" @endif>{{ $formatToman($row['price']) }}</span>
-                                <small class="text-[0.7rem] font-medium text-stone-500 dark:text-stone-400">تومان</small>
-                            </span>
-                            <span
-                                class="flex min-h-[1.75rem] items-center border-t border-dashed border-stone-200 pt-2 dark:border-stone-800">
-                                @if ($loop->first)
+                            <span class="flex shrink-0 flex-col items-end gap-1 sm:contents">
+                                <span class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:mt-auto">
                                     <span
-                                        class="whitespace-nowrap rounded-full bg-amber-500 px-[0.55rem] py-[0.1rem] text-[0.72rem] font-extrabold text-stone-950"
-                                        :class="$store.themeClasses.badge">ارزان‌ترین</span>
-                                @else
-                                    <span class="whitespace-nowrap text-[0.72rem] text-stone-500 dark:text-stone-400">
-                                        <bdi dir="ltr">+{{ $formatToman($row['price'] - $cheapestRow['price']) }}</bdi>
-                                        <small>تومان بیشتر</small>
-                                    </span>
-                                @endif
+                                        class="whitespace-nowrap text-[clamp(1rem,2.3vw,1.2rem)] font-extrabold tabular-nums text-stone-900 transition-opacity duration-200 ease-out group-aria-[pressed=false]:opacity-55 motion-reduce:transition-none dark:text-stone-100"
+                                        @if ($loop->first) :class="$store.themeClasses.text" @endif>{{ $formatToman($row['price']) }}</span>
+                                    <small class="text-[0.7rem] font-medium text-stone-500 dark:text-stone-400">تومان</small>
+                                </span>
+                                <span
+                                    class="flex items-center dark:border-stone-800 sm:min-h-[1.75rem] sm:w-full sm:border-t sm:border-dashed sm:border-stone-200 sm:pt-2">
+                                    @if ($loop->first)
+                                        <span
+                                            class="whitespace-nowrap rounded-full bg-amber-500 px-[0.55rem] py-[0.1rem] text-[0.72rem] font-extrabold text-stone-950"
+                                            :class="$store.themeClasses.badge">ارزان‌ترین</span>
+                                    @elseif ($loop->last)
+                                        <span
+                                            class="whitespace-nowrap rounded-full bg-rose-100 px-[0.55rem] py-[0.1rem] text-[0.72rem] font-extrabold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">گران‌ترین</span>
+                                    @else
+                                        <span class="whitespace-nowrap text-[0.72rem] text-stone-500 dark:text-stone-400">
+                                            <bdi dir="ltr">+{{ $formatToman($row['price'] - $cheapestRow['price']) }}</bdi>
+                                            <small>تومان بیشتر</small>
+                                        </span>
+                                    @endif
+                                </span>
                             </span>
                         </button>
                     </li>
@@ -304,29 +316,40 @@
             ارزان‌ترین محصولات طلا</h2>
 
         @if (count($groups))
-            <div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="سورس، دسته‌بندی و عیار">
-                @foreach ($productTypes as $type)
-                    @foreach ($type['stores'] as $store)
-                        <button type="button"
-                            class="group inline-flex items-center shrink-0 gap-[0.4rem] min-h-[44px] py-[0.45rem] ps-[0.45rem] pe-[0.95rem] text-stone-700 dark:text-stone-300 text-[0.9rem] font-bold whitespace-nowrap bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-full cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none hover:text-[var(--source-color)] hover:border-[var(--source-color)] aria-[pressed=true]:text-white aria-[pressed=true]:bg-[var(--source-color)] aria-[pressed=true]:border-[var(--source-color)] focus-visible:outline-2 focus-visible:outline-stone-900 dark:focus-visible:outline-stone-100 focus-visible:outline-offset-[3px]"
-                            style="--source-color: {{ $store['color'] }};"
-                            data-group="{{ $store['groupKey'] }}" data-source="{{ $store['source'] }}"
-                            aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}"
-                            :aria-pressed="String(activeGroup === '{{ $store['groupKey'] }}')"
-                            @click="selectGroup('{{ $store['groupKey'] }}')">
-                            @if ($store['favicon'])
-                                <img class="rounded-full bg-white" src="{{ $store['favicon'] }}"
-                                    alt="" width="33" height="33" loading="lazy"
-                                    onerror="this.remove()">
-                            @endif
-                            <span class="flex flex-col items-start leading-[1.25]">
-                                <span class="font-extrabold">{{ $type['label'] }}</span>
-                                <span
-                                    class="text-stone-500 dark:text-stone-400 text-[0.75rem] font-medium group-aria-[pressed=true]:text-white/85">{{ $type['carat'] }}
-                                    · {{ $store['label'] }}</span>
-                            </span>
-                        </button>
-                    @endforeach
+            <div class="mb-6 flex flex-col gap-5">
+                @foreach ($productTypesByCarat as $caratKey => $types)
+                    @php $caratLabel = $types->first()['carat']; @endphp
+                    <section aria-labelledby="carat-{{ strtolower($caratKey) }}">
+                        <h3 id="carat-{{ strtolower($caratKey) }}"
+                            class="m-0 mb-2 text-[1rem] font-extrabold text-stone-900 dark:text-stone-100">
+                            محصولات طلای {{ $caratLabel }}</h3>
+                        <div class="flex flex-wrap gap-2" role="group"
+                            aria-label="انتخاب دسته‌بندی و فروشگاه برای {{ $caratLabel }}">
+                            @foreach ($types as $type)
+                                @foreach ($type['stores'] as $store)
+                                    <button type="button"
+                                        class="group inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-[0.4rem] whitespace-nowrap rounded-full border border-stone-200 bg-white py-[0.45rem] pe-[0.95rem] ps-[0.45rem] text-[0.9rem] font-bold text-stone-700 transition-colors duration-200 ease-out hover:border-[var(--source-color)] hover:text-[var(--source-color)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-stone-900 aria-[pressed=true]:border-[var(--source-color)] aria-[pressed=true]:bg-[var(--source-color)] aria-[pressed=true]:text-white motion-reduce:transition-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300 dark:focus-visible:outline-stone-100"
+                                        style="--source-color: {{ $store['color'] }};"
+                                        data-group="{{ $store['groupKey'] }}" data-source="{{ $store['source'] }}"
+                                        aria-pressed="{{ $store['groupKey'] === $defaultGroupKey ? 'true' : 'false' }}"
+                                        :aria-pressed="String(activeGroup === '{{ $store['groupKey'] }}')"
+                                        @click="selectGroup('{{ $store['groupKey'] }}')">
+                                        @if ($store['favicon'])
+                                            <img class="rounded-full bg-white" src="{{ $store['favicon'] }}"
+                                                alt="" width="33" height="33" loading="lazy"
+                                                onerror="this.remove()">
+                                        @endif
+                                        <span class="flex flex-col items-start leading-[1.25]">
+                                            <span class="font-extrabold">{{ $type['label'] }}</span>
+                                            <span
+                                                class="text-[0.75rem] font-medium text-stone-500 group-aria-[pressed=true]:text-white/85 dark:text-stone-400">{{ $type['carat'] }}
+                                                · {{ $store['label'] }}</span>
+                                        </span>
+                                    </button>
+                                @endforeach
+                            @endforeach
+                        </div>
+                    </section>
                 @endforeach
             </div>
 

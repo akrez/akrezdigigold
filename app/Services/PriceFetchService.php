@@ -46,7 +46,7 @@ class PriceFetchService extends Service
             SourceEnum::MILLIGOLD->name => MilligoldPriceService::class,
             // SourceEnum::ECOGOLD->name => EcogoldPriceService::class,
             SourceEnum::TGJU->name => TgjuPriceService::class,
-            // SourceEnum::TECHNOGOLD->name => TechnogoldPriceService::class,
+            SourceEnum::TECHNOGOLD->name => TechnogoldPriceService::class,
         ];
     }
 
