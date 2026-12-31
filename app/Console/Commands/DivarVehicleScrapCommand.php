@@ -10,7 +10,7 @@ class DivarVehicleScrapCommand extends Command
 {
     protected $signature = 'divar:vehicle-scrap
         {category : cars or motorcycles}
-        {brand_model : brand/model search, e.g. "tvs wego 110"}
+        {brand_model : Exact Divar model value, e.g. "Quick GX L" or "tvs wego 110"}
         {--city_id=1 : Divar city id}
         {--key= : Scrap key (default: YmdHi00)}';
 
@@ -34,11 +34,10 @@ class DivarVehicleScrapCommand extends Command
             return Command::FAILURE;
         }
 
-        $brandModel = $this->argument('brand_model');
-        $brandModel = is_string($brandModel) && $brandModel !== '' ? $brandModel : null;
+        $brandModel = trim((string) $this->argument('brand_model'));
         $scrapKey = (string) ($this->option('key') ?: now()->format('YmdH000'));
 
-        $scrap = $scraperService->firstOrCreateScrap($scrapKey, $category, $cityId, $brandModel);
+        $scrap = $scraperService->firstOrCreateScrap($scrapKey, $category, $cityId, $brandModel !== '' ? $brandModel : null);
 
         if (! $scrap) {
             return Command::FAILURE;

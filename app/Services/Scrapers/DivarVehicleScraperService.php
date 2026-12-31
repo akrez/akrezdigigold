@@ -148,7 +148,7 @@ class DivarVehicleScraperService extends Service
                             ->as($token)
                             ->withHeaders($this->headers)
                             ->timeout(30)
-                            ->get(self::API_BASE . self::DETAIL_PATH . $token);
+                            ->get(self::API_BASE.self::DETAIL_PATH.$token);
                     }
 
                     return $requests;
@@ -219,7 +219,7 @@ class DivarVehicleScraperService extends Service
         for ($attempt = 0; $attempt < max(1, (int) config('services.divar.max_attempts', 3)); $attempt++) {
             $response = Http::withHeaders($this->headers)
                 ->timeout(30)
-                ->post(self::API_BASE . self::LISTING_PATH, $payload);
+                ->post(self::API_BASE.self::LISTING_PATH, $payload);
 
             if ($response->status() === 429 || $response->serverError()) {
                 $this->backoff($attempt);
@@ -229,7 +229,21 @@ class DivarVehicleScraperService extends Service
 
             $response->throw();
 
-            return (array) $response->json();
+            $listing = (array) $response->json();
+
+            // Divar returns the applied filters on page one and can omit them on later pages.
+            if ($pagination === null || isset($listing['search_data'])) {
+                $requestedFilters = $payload['search_data']['form_data']['data'];
+                $appliedFilters = $listing['search_data']['form_data']['data'] ?? [];
+
+                foreach ($requestedFilters as $filter => $value) {
+                    if (($appliedFilters[$filter] ?? null) !== $value) {
+                        throw new RuntimeException("Divar did not apply the requested {$filter} filter.");
+                    }
+                }
+            }
+
+            return $listing;
         }
 
         throw new RuntimeException('Divar rate limit exceeded while reading the listing.');
@@ -243,7 +257,10 @@ class DivarVehicleScraperService extends Service
     protected function buildListingPayload(DivarScrap $scrap, ?array $pagination): array
     {
         $formData = [
-            'category' => ['str' => ['value' => $scrap->category->value]],
+            'category' => ['str' => ['value' => match ($scrap->category) {
+                DivarCategoryEnum::CARS => 'light',
+                DivarCategoryEnum::MOTORCYCLES => 'motorcycles',
+            }]],
         ];
 
         if ($scrap->brand_model !== null && $scrap->brand_model !== '') {
@@ -253,7 +270,7 @@ class DivarVehicleScraperService extends Service
         $payload = [
             'request_trigger' => 'REQUEST_TRIGGER_NORMAL',
             'source_view' => 'POST_VIEW_LIST_DATA_ITEM',
-            'disable_recommendation' => false,
+            'disable_recommendation' => true,
             'map_state' => ['camera_info' => ['bbox' => (object) []]],
             'search_data' => [
                 'form_data' => [
@@ -308,7 +325,7 @@ class DivarVehicleScraperService extends Service
                 'district' => $data['action']['payload']['web_info']['district_persian'] ?? null,
                 'published_at' => $widget['action_log']['server_side_info']['info']['sort_date'] ?? null,
                 'image_url' => $data['image_url'] ?? null,
-                'url' => 'https://divar.ir/v/' . $data['token'],
+                'url' => 'https://divar.ir/v/'.$data['token'],
                 'page' => $pageNumber,
             ];
         }
@@ -338,7 +355,7 @@ class DivarVehicleScraperService extends Service
                 $listingData
             );
 
-            $detail->update(array_filter($listingData, fn($value) => $value !== null));
+            $detail->update(array_filter($listingData, fn ($value) => $value !== null));
 
             $isDetailFetched = DivarAd::query()
                 ->where('divar_ad_detail_id', $detail->id)
@@ -374,7 +391,7 @@ class DivarVehicleScraperService extends Service
             'description' => $this->detailDescription($detail),
             'image_url' => $this->detailImage($detail) ?: $adDetail->image_url,
             'validity_date' => $this->detailValidityDate($detail),
-        ], fn($value) => $value !== null));
+        ], fn ($value) => $value !== null));
 
         return $adDetail;
     }
